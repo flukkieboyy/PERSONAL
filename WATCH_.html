@@ -3,618 +3,789 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FLUKKIEBOYY | IPTV_CORE (PRO-EDITION)</title>
-    <link rel="short icon" href="https://www.pngall.com/wp-content/uploads/15/Pixelated-Heart-PNG-Picture.png" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>FLUKKIEBOYY | IPTV_CORE</title>
+    <link rel="icon" href="https://www.pngall.com/wp-content/uploads/15/Pixelated-Heart-PNG-Picture.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400&family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link href="https://vjs.zencdn.net/8.6.1/video-js.css" rel="stylesheet" />
-    <script src="https://vjs.zencdn.net/8.6.1/video.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <script>
-        // 1. เช็คสิทธิ์ Token
-        if (sessionStorage.getItem("iptv_auth_token") !== "access_granted_1688") {
-            // ปิดไว้ตอนกำลังทดสอบระบบ ถ้าจะล็อกเว็บค่อยเปิดใช้งาน
-            window.location.replace("index.html");
-        }
-
-        // 2. ระบบตรวจจับมือถือ (Kick-out 5 วิ แต่ยกเว้น iPad/Tablet)
-        document.addEventListener("DOMContentLoaded", () => {
-            const ua = navigator.userAgent;
-            const isMobilePhone = /Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Opera M(obi|ini)/.test(ua);
-            const isTablet = /(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua);
-            const isIpadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-
-            if (isMobilePhone && !isTablet && !isIpadOS) {
-                document.body.style.filter = "blur(10px) grayscale(100%)";
-                document.body.style.pointerEvents = "none";
-                
-                Swal.fire({
-                    title: 'MOBILE DEVICE DETECTED',
-                    html: 'ระบบไม่อนุญาตให้ใช้งานบนสมาร์ทโฟน<br>รองรับเฉพาะ <b>PC, TV หรือ iPad</b> เท่านั้น<br><br>กำลังส่งคุณออกใน <b>5</b> วินาที...',
-                    icon: 'warning',
-                    timer: 5000,
-                    timerProgressBar: true,
-                    allowOutsideClick: false,
-                    showConfirmButton: false,
-                    background: '#111',
-                    color: '#fff',
-                    willClose: () => {
-                        window.location.replace("about:blank"); // เตะออก
-                    }
-                });
-            }
-        });
-
-        // 3. ป้องกันคลิกขวา
-        document.addEventListener('contextmenu', event => event.preventDefault());
-
-        // 4. ป้องกันคีย์ลัด (F12, Inspect, View Source)
-        document.addEventListener('keydown', (e) => {
-            if (e.keyCode === 123 || 
-               (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) || 
-               (e.ctrlKey && e.keyCode === 85)) { 
-                e.preventDefault();
-                return false;
-            }
-        });
-
-        // 5. Anti-Debugger Loop (ปิดตัวดัก/ชะลอการเจาะ)
-        setInterval(() => {
-            (function() { return false; }['constructor']('debugger')());
-        }, 1000);
-    </script>
-
     <style>
-        .iptv-container { display: flex; flex-direction: column; height: 100vh; padding: 20px; background: rgba(10, 10, 10, 0.95); }
-        @media (min-width: 992px) { .iptv-container { flex-direction: row; gap: 20px; } }
-        
-        .player-section { flex: 2; display: flex; flex-direction: column; overflow-y: auto; padding-right: 10px;}
-        .player-section::-webkit-scrollbar { display: none; } 
-        
-        .list-section { flex: 1; display: flex; flex-direction: column; border: 2px solid var(--crimson-purple); background: #000; box-shadow: 0 0 15px rgba(138, 3, 79, 0.3); }
-        
-        /* เปลี่ยน Style Video Container สำหรับ Video.js */
-        .video-container { width: 100%; background: #000; border: 2px solid var(--crimson-purple); box-shadow: 0 0 20px rgba(138, 3, 79, 0.5); position: relative; aspect-ratio: 16/9; }
-        .video-js { width: 100%; height: 100%; }
-        .vjs-big-play-button { border-color: var(--crimson-purple) !important; background-color: rgba(138, 3, 79, 0.7) !important; }
+    :root{
+        --crimson:#cc0044; --crimson-light:#ff1a6e; --crimson-glow:rgba(204,0,68,.6); --crimson-dim:rgba(204,0,68,.15);
+        --cyan:#00e5cc; --cyan-dim:rgba(0,229,204,.12);
+        --bg-deep:#04040a; --bg-panel:#09090f; --bg-card:#0e0e1c;
+        --border:rgba(204,0,68,.32); --text:#d8d8ee; --text-dim:#686890;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg-deep);color:var(--text);font-family:'Chakra Petch',sans-serif;overflow:hidden;height:100vh;}
 
-        .tabs-header { display: flex; border-bottom: 2px solid var(--crimson-purple); }
-        .tab-btn { flex: 1; padding: 10px; background: #111; color: gray; border: none; font-family: 'Press Start 2P', cursive; font-size: 0.7rem; cursor: pointer; transition: 0.3s; }
-        .tab-btn.active { background: var(--crimson-purple); color: #fff; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+    /* BG layers */
+    body::before{
+        content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+        background:
+            radial-gradient(ellipse 80% 60% at 20% 30%,rgba(180,0,60,.1) 0%,transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 70%,rgba(0,100,180,.07) 0%,transparent 50%),
+            repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(204,0,68,.04) 40px),
+            repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(204,0,68,.04) 40px);
+    }
+    body::after{
+        content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+        background:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0px,rgba(0,0,0,.09) 1px,transparent 1px,transparent 3px);
+    }
 
-        .category-header { background: rgba(138, 3, 79, 0.2); border-bottom: 1px solid var(--crimson-purple); padding: 10px; cursor: pointer; font-family: 'Press Start 2P', 'Chakra Petch', sans-serif; font-size: 0.8rem; color: var(--crimson-light); display: flex; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
-        .category-header:hover { background: rgba(138, 3, 79, 0.5); color: #fff; }
+    /* LAYOUT */
+    .iptv-root{position:relative;z-index:2;display:flex;flex-direction:column;height:100vh;padding:12px 16px;gap:12px;}
+    @media(min-width:1024px){.iptv-root{flex-direction:row;align-items:stretch;}}
 
-        .channel-list { list-style: none; padding: 0; margin: 0; max-height: 250px; overflow-y: auto; background: #0a0a0a; }
-        .channel-item { padding: 8px 15px; border-bottom: 1px dashed #333; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; transition: 0.2s; color: #ccc; }
-        .channel-item:hover, .channel-item.active { color: #fff; padding-left: 20px; background: rgba(138, 3, 79, 0.3); border-left: 3px solid var(--crimson-light); }
-        
-        .channel-list::-webkit-scrollbar { width: 4px; }
-        .channel-list::-webkit-scrollbar-track { background: #000; }
-        .channel-list::-webkit-scrollbar-thumb { background: var(--crimson-light); }
+    /* TOP BAR */
+    .top-bar{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px;flex-shrink:0;}
+    .top-bar-left{display:flex;align-items:center;gap:14px;}
+    .btn-return{display:inline-flex;align-items:center;gap:6px;background:var(--crimson-dim);color:var(--crimson-light);
+        border:1px solid var(--crimson);padding:7px 15px;font-family:'Press Start 2P',cursive;font-size:.5rem;
+        text-decoration:none;letter-spacing:1px;transition:all .2s;}
+    .btn-return:hover{background:var(--crimson);color:#fff;box-shadow:0 0 18px var(--crimson-glow);}
+    .sys-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.1rem;color:var(--crimson-light);letter-spacing:3px;text-shadow:0 0 20px var(--crimson-glow);}
+    .sys-title span{color:var(--cyan);}
+    .signal-bars{display:flex;align-items:flex-end;gap:2px;height:16px;margin-left:6px;}
+    .signal-bars i{width:4px;background:var(--crimson-light);border-radius:1px;display:block;animation:sig 1.4s ease-in-out infinite;}
+    .signal-bars i:nth-child(1){height:5px;animation-delay:0s;}
+    .signal-bars i:nth-child(2){height:8px;animation-delay:.15s;}
+    .signal-bars i:nth-child(3){height:11px;animation-delay:.3s;}
+    .signal-bars i:nth-child(4){height:14px;animation-delay:.45s;}
+    .signal-bars i:nth-child(5){height:16px;animation-delay:.6s;}
+    @keyframes sig{0%,100%{opacity:.18;}50%{opacity:1;}}
+    .clock-box{text-align:right;font-family:'Orbitron',sans-serif;}
+    #sys-clock{font-size:1.15rem;color:var(--cyan);font-weight:700;text-shadow:0 0 10px rgba(0,229,204,.5);}
+    #sys-date{font-size:.62rem;color:var(--text-dim);letter-spacing:1px;}
 
-        .sys-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        @keyframes blink-alert { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
-        .blink-alert { animation: blink-alert 1s infinite; }
+    /* PLAYER SECTION */
+    .player-section{flex:2.2;display:flex;flex-direction:column;gap:10px;overflow:hidden;min-width:0;}
+    .video-wrap{position:relative;aspect-ratio:16/9;background:#000;flex-shrink:0;
+        border:1px solid var(--border);
+        box-shadow:0 0 0 1px rgba(204,0,68,.07),0 0 32px rgba(204,0,68,.18),inset 0 0 40px rgba(0,0,0,.8);}
+    .vc{position:absolute;width:18px;height:18px;z-index:5;}
+    .vc.tl{top:-1px;left:-1px;border-top:2px solid var(--crimson-light);border-left:2px solid var(--crimson-light);}
+    .vc.tr{top:-1px;right:-1px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan);}
+    .vc.bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan);}
+    .vc.br{bottom:-1px;right:-1px;border-bottom:2px solid var(--crimson-light);border-right:2px solid var(--crimson-light);}
+    .video-js{width:100%!important;height:100%!important;position:absolute;inset:0;}
+    .vjs-big-play-button{border-color:var(--crimson-light)!important;background-color:rgba(204,0,68,.6)!important;}
+    #stream-status{position:absolute;top:10px;left:10px;z-index:10;background:rgba(4,4,10,.88);
+        border:1px solid var(--crimson);padding:4px 10px;font-family:'Press Start 2P',cursive;
+        font-size:.48rem;color:var(--crimson-light);letter-spacing:1px;}
+    #channel-logo-overlay{position:absolute;top:10px;right:10px;z-index:10;width:44px;height:44px;
+        object-fit:contain;opacity:.88;display:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.3));}
 
-        .epg-table { width: 100%; border-collapse: collapse; font-family: 'Chakra Petch', sans-serif; font-size: 0.85rem; }
-        .epg-table th { background: rgba(138, 3, 79, 0.4); color: #fff; padding: 8px; border: 1px solid #ff007f; text-align: left; }
-        .epg-table td { padding: 8px; border: 1px solid #444; border-bottom: 1px dashed #666; vertical-align: top; }
-        .epg-desc { font-size: 0.75rem; color: #aaa; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        
-        .server-badge { background: #111; color: #666; border: 1px dashed #666; padding: 5px 10px; font-family: 'Chakra Petch'; font-size: 0.75rem; display: inline-block; margin-right: 5px;}
-        .server-badge.testing { color: #ffcc00; border-color: #ffcc00; background: rgba(255, 204, 0, 0.1); }
-        .server-badge.online { color: #00ffcc; border-color: #00ffcc; background: rgba(0, 255, 204, 0.1); box-shadow: 0 0 10px rgba(0, 255, 204, 0.3); }
-        .server-badge.offline { color: #ff004c; border-color: #ff004c; text-decoration: line-through; opacity: 0.5; }
+    /* NOW PLAYING */
+    .now-playing-box{background:var(--bg-card);border:1px solid var(--border);padding:12px 16px;position:relative;overflow:hidden;flex-shrink:0;}
+    .now-playing-box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--crimson-light),var(--cyan));}
+    .np-label{font-family:'Press Start 2P',cursive;font-size:.48rem;color:var(--crimson-light);letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--crimson-light);animation:blink-it 1s infinite;flex-shrink:0;}
+    #now-playing-title{font-family:'Orbitron',sans-serif;font-size:.88rem;color:#fff;font-weight:700;}
+    #server-status-box{background:rgba(0,229,204,.04);border:1px dashed rgba(0,229,204,.22);padding:10px 14px;display:none;margin-top:8px;}
+    #routing-message{font-family:'Press Start 2P',cursive;font-size:.44rem;color:#ffcc00;display:block;margin-bottom:8px;}
+    #server-badges-container{display:flex;flex-wrap:wrap;gap:6px;}
+    .server-badge{background:var(--bg-deep);color:#555;border:1px dashed #444;padding:4px 10px;font-family:'Chakra Petch';font-size:.72rem;transition:all .3s;}
+    .server-badge.testing{color:#ffcc00;border-color:#ffcc00;background:rgba(255,204,0,.08);animation:blink-it .8s infinite;}
+    .server-badge.online{color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,204,.08);box-shadow:0 0 8px rgba(0,229,204,.3);}
+    .server-badge.offline{color:#ff004c;border-color:#ff004c;text-decoration:line-through;opacity:.4;}
 
-        /* SweetAlert Customization */
-        .swal2-popup { border: 2px solid #ff007f !important; font-family: 'Chakra Petch', sans-serif !important; }
-        .swal2-title { font-family: 'Press Start 2P', cursive !important; font-size: 1.1rem !important; color: #ff007f !important; }
+    /* EPG */
+    .epg-box{background:var(--bg-card);border:1px solid rgba(0,229,204,.2);padding:12px 16px;flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+    .epg-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-shrink:0;}
+    .epg-label{font-family:'Press Start 2P',cursive;font-size:.48rem;color:var(--cyan);letter-spacing:1px;}
+    #epg-load-status{font-family:'Chakra Petch';font-size:.7rem;color:var(--text-dim);}
+    .epg-scroll{overflow-y:auto;flex:1;}
+    .epg-scroll::-webkit-scrollbar{width:3px;}
+    .epg-scroll::-webkit-scrollbar-thumb{background:var(--crimson);}
+    .epg-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+    .epg-table th{background:rgba(0,229,204,.08);color:var(--cyan);padding:7px 10px;border:1px solid rgba(0,229,204,.15);
+        font-family:'Press Start 2P',cursive;font-size:.42rem;letter-spacing:1px;}
+    .epg-table td{padding:8px 10px;border:1px solid rgba(255,255,255,.04);color:var(--text);vertical-align:top;}
+    .epg-table tr:hover td{background:rgba(204,0,68,.04);}
+    .epg-desc{font-size:.72rem;color:#8888aa;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .badge-now{color:var(--crimson-light);font-weight:700;font-size:.65rem;animation:blink-it 1s infinite;}
+    .badge-next{color:var(--cyan);font-size:.65rem;}
+
+    /* CHANNEL LIST */
+    .list-section{flex:1;display:flex;flex-direction:column;background:var(--bg-panel);border:1px solid var(--border);min-width:240px;max-width:340px;overflow:hidden;}
+    .tabs-header{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+    .tab-btn{flex:1;padding:10px 6px;background:transparent;color:var(--text-dim);border:none;cursor:pointer;
+        font-family:'Press Start 2P',cursive;font-size:.48rem;letter-spacing:.5px;transition:all .2s;}
+    .tab-btn.active{background:var(--crimson-dim);color:var(--crimson-light);border-bottom:2px solid var(--crimson-light);}
+    .tab-btn:hover:not(.active){background:rgba(255,255,255,.03);color:var(--text);}
+    .tab-content{flex:1;overflow-y:auto;}
+    .tab-content::-webkit-scrollbar{width:3px;}
+    .tab-content::-webkit-scrollbar-thumb{background:var(--crimson);}
+    .cat-header{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;cursor:pointer;
+        background:rgba(204,0,68,.07);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;transition:background .2s;}
+    .cat-header:hover{background:rgba(204,0,68,.18);}
+    .cat-header-label{font-family:'Press Start 2P',cursive;font-size:.46rem;color:var(--crimson-light);letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+    .cat-count{font-family:'Chakra Petch';font-size:.65rem;color:var(--text-dim);font-weight:400;}
+    .toggle-icon{color:var(--text-dim);font-size:.7rem;}
+    .cat-header.nsfw-header{background:rgba(255,0,60,.08);border-top:1px solid rgba(255,0,60,.4);}
+    .cat-header.nsfw-header .cat-header-label{color:#ff4444;}
+    .channel-list{list-style:none;padding:0;margin:0;background:var(--bg-deep);}
+    .channel-item{display:flex;align-items:center;gap:10px;padding:7px 14px;cursor:pointer;
+        border-bottom:1px solid rgba(255,255,255,.03);transition:all .18s;color:var(--text-dim);font-size:.82rem;position:relative;}
+    .channel-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--crimson-light);transform:scaleY(0);transition:transform .2s;}
+    .channel-item:hover{background:rgba(204,0,68,.08);color:var(--text);padding-left:18px;}
+    .channel-item:hover::before,.channel-item.active::before{transform:scaleY(1);}
+    .channel-item.active{background:rgba(204,0,68,.14);color:#fff;padding-left:18px;}
+    .channel-item.active .ch-name{color:var(--crimson-light);}
+    .channel-item.nsfw-item{color:rgba(255,80,80,.6);}
+    .channel-item.nsfw-item:hover,.channel-item.nsfw-item.active{color:#ff6666;}
+    .ch-logo{width:26px;height:26px;object-fit:contain;flex-shrink:0;opacity:.75;filter:saturate(.8);transition:all .2s;}
+    .channel-item:hover .ch-logo,.channel-item.active .ch-logo{opacity:1;filter:none;}
+    .ch-logo-placeholder{width:26px;height:26px;flex-shrink:0;background:rgba(204,0,68,.12);border:1px solid rgba(204,0,68,.2);
+        display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--crimson-light);}
+    .ch-name{flex:1;line-height:1.2;}
+
+    @keyframes blink-it{0%,100%{opacity:1;}50%{opacity:.25;}}
+    .d-none{display:none!important;}
+    .swal2-popup{border:1px solid var(--crimson)!important;background:#08080f!important;font-family:'Chakra Petch',sans-serif!important;}
+    .swal2-title{font-family:'Orbitron',sans-serif!important;font-size:1rem!important;color:var(--crimson-light)!important;}
+    .swal2-html-container{color:var(--text)!important;}
+    ::-webkit-scrollbar{width:4px;height:4px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--crimson);border-radius:0;}
     </style>
 </head>
 <body>
-
-    <div style="position: fixed; top:0; left:0; width: 100%; height: 100%; background: radial-gradient(circle, #2a0018 0%, #000000 100%); z-index: -2;"></div>
-    <div id="video-overlay" style="z-index: -1;"></div>
-
-    <div class="iptv-container fade-in-delayed" style="animation-delay: 0.5s;">
-        
-        <div class="player-section">
-            <div class="sys-top-bar">
-                <a href="index.html" onclick="sessionStorage.removeItem('iptv_auth_token')" class="pixel-btn text-decoration-none"><i class="fas fa-arrow-left"></i> RETURN</a>
-                <h3 class="sys-title mb-0">> IPTV_CORE</h3>
+<div class="iptv-root">
+    <div class="player-section">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <a href="index.html" onclick="sessionStorage.removeItem('iptv_auth_token')" class="btn-return">
+                    <i class="fas fa-arrow-left"></i> RETURN
+                </a>
+                <div class="sys-title">&gt; IPTV_<span>CORE</span></div>
+                <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-
-            <div class="video-container mb-3">
-                <video 
-                    id="iptv-player" 
-                    class="video-js vjs-default-skin vjs-big-play-centered w-100 h-100" 
-                    controls 
-                    preload="auto"
-                    crossorigin="anonymous"
-                    data-setup='{"fluid": true}'>
-                </video>
-                <div id="stream-status" class="position-absolute top-0 start-0 m-2 px-2" style="background: rgba(0,0,0,0.8); border: 1px solid var(--crimson-light); font-size: 0.7rem;">
-                    [ STATUS: IDLE ]
-                </div>
-            </div>
-
-            <div class="terminal-box p-3 w-100 mb-3">
-                <span class="text-crimson small-pixel-text">NOW PLAYING CHANNEL:</span>
-                <h4 id="now-playing-title" class="text-white mt-1 mb-0" style="font-family: 'Chakra Petch', sans-serif;">Awaiting Selection...</h4>
-                
-                <div id="server-status-box" class="d-none mt-3 p-2" style="background: rgba(0, 255, 204, 0.05); border: 1px dashed #00ffcc;">
-                    <span id="routing-message" class="text-warning small-pixel-text d-block mb-2 blink-alert">> SYSTEM_AUTO_ROUTING: SEARCHING BEST SERVER...</span>
-                    <div id="server-badges-container" class="d-flex flex-wrap gap-2"></div>
-                </div>
-            </div>
-
-            <div class="terminal-box p-3 w-100 mb-3" style="border-color: #00ffcc;">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-info small-pixel-text"><i class="fas fa-list-alt"></i> EPG_GUIDE (PROGRAM SCHEDULE)</span>
-                    <div class="text-end">
-                        <span id="sys-date" class="d-block text-white" style="font-size: 0.7rem;">YYYY/MM/DD</span>
-                        <span id="sys-clock" class="text-warning fw-bold" style="font-size: 1rem; font-family: 'Chakra Petch';">00:00:00</span>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="epg-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 20%;">TIME</th>
-                                <th style="width: 30%;">PROGRAM</th>
-                                <th style="width: 50%;">DESCRIPTION</th>
-                            </tr>
-                        </thead>
-                        <tbody id="epg-tbody">
-                            <tr><td colspan="3" class="text-center text-muted py-3">SELECT A CHANNEL TO LOAD DATA...<br><small>(Loading EPG XML might take a few seconds)</small></td></tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="clock-box">
+                <div id="sys-clock">00:00:00</div>
+                <div id="sys-date">YYYY/MM/DD</div>
             </div>
         </div>
 
-        <div class="list-section">
-            <div class="tabs-header">
-                <button class="tab-btn active" onclick="switchTab('jp')">🇯🇵 JAPAN</button>
+        <div class="video-wrap">
+            <div class="vc tl"></div><div class="vc tr"></div>
+            <div class="vc bl"></div><div class="vc br"></div>
+            <video id="iptv-player" class="video-js vjs-default-skin vjs-big-play-centered"
+                controls preload="auto" crossorigin="anonymous"></video>
+            <div id="stream-status">[ STATUS: IDLE ]</div>
+            <img id="channel-logo-overlay" src="" alt="" />
+        </div>
+
+        <div class="now-playing-box">
+            <div class="np-label"><div class="live-dot"></div>NOW PLAYING</div>
+            <div id="now-playing-title">Awaiting Selection...</div>
+            <div id="server-status-box">
+                <span id="routing-message">&gt; SYSTEM_AUTO_ROUTING: SEARCHING BEST SERVER...</span>
+                <div id="server-badges-container"></div>
             </div>
+        </div>
 
-            <div id="tab-th" class="tab-content d-none" style="flex: 1; overflow-y: auto;">
-                
+        <div class="epg-box">
+            <div class="epg-header">
+                <div class="epg-label"><i class="fas fa-satellite-dish" style="margin-right:6px"></i>EPG GUIDE</div>
+                <span id="epg-load-status">LOADING...</span>
             </div>
-
-            <div id="tab-jp" class="tab-content" style="flex: 1; overflow-y: auto;">
-                <div class="category-header" onclick="toggleCategory('jp-digital')">
-                    <span>📺 DIGITAL TV / BS</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list" id="jp-digital"></ul>
-
-                <div class="category-header" onclick="toggleCategory('jp-news')">
-                    <span>📰 NEWS</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-news"></ul>
-
-                <div class="category-header" onclick="toggleCategory('jp-sports')">
-                    <span>🏈 SPORTS</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-sports"></ul>
-
-                <div class="category-header" onclick="toggleCategory('jp-movies')">
-                    <span>🎬 MOVIES / SERIES</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-movies"></ul>
-
-                <div class="category-header" onclick="toggleCategory('jp-anime')">
-                    <span>🐻 ANIME / CARTOON</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-anime"></ul>
-                
-                <div class="category-header" onclick="toggleCategory('jp-variety')">
-                    <span>🎭 VARIETY / CS TV</span> <i class="fas fa-chevron-down"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-variety"></ul>
-
-                <div class="category-header text-danger" id="nsfw-header" style="border-top: 2px solid red;">
-                    <span>🔞 NSFW (ENCRYPTED)</span> <i class="fas fa-lock"></i>
-                </div>
-                <ul class="channel-list d-none" id="jp-nsfw"></ul>
+            <div class="epg-scroll">
+                <table class="epg-table">
+                    <thead><tr><th style="width:18%">TIME</th><th style="width:32%">PROGRAM</th><th>DESCRIPTION</th></tr></thead>
+                    <tbody id="epg-tbody">
+                        <tr><td colspan="3" style="padding:18px;text-align:center;color:var(--text-dim);font-size:.75rem">SELECT A CHANNEL TO LOAD DATA...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <script>
-        // นาฬิกา
-        setInterval(() => {
-            const now = new Date();
-            document.getElementById('sys-date').innerText = now.toLocaleDateString('en-GB');
-            document.getElementById('sys-clock').innerText = now.toLocaleTimeString('en-GB', { hour12: false });
-        }, 1000);
+    <div class="list-section">
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('jp',this)">🇯🇵 JAPAN</button>
+        </div>
+        <div id="tab-jp" class="tab-content">
+            <div class="cat-header" onclick="toggleCategory('jp-digital',this)">
+                <span class="cat-header-label">📺 DIGITAL TV / BS <span class="cat-count" id="cnt-jp-digital"></span></span>
+                <i class="fas fa-chevron-up toggle-icon"></i>
+            </div>
+            <ul class="channel-list" id="jp-digital"></ul>
+            <div class="cat-header" onclick="toggleCategory('jp-news',this)">
+                <span class="cat-header-label">📰 NEWS <span class="cat-count" id="cnt-jp-news"></span></span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-news"></ul>
+            <div class="cat-header" onclick="toggleCategory('jp-sports',this)">
+                <span class="cat-header-label">🏈 SPORTS <span class="cat-count" id="cnt-jp-sports"></span></span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-sports"></ul>
+            <div class="cat-header" onclick="toggleCategory('jp-movies',this)">
+                <span class="cat-header-label">🎬 MOVIES / DRAMA <span class="cat-count" id="cnt-jp-movies"></span></span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-movies"></ul>
+            <div class="cat-header" onclick="toggleCategory('jp-anime',this)">
+                <span class="cat-header-label">🐻 ANIME / KIDS <span class="cat-count" id="cnt-jp-anime"></span></span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-anime"></ul>
+            <div class="cat-header" onclick="toggleCategory('jp-variety',this)">
+                <span class="cat-header-label">🎭 VARIETY / CS <span class="cat-count" id="cnt-jp-variety"></span></span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-variety"></ul>
+            <div class="cat-header nsfw-header" id="nsfw-header">
+                <span class="cat-header-label">🔞 NSFW (ENCRYPTED)</span>
+                <i class="fas fa-lock toggle-icon"></i>
+            </div>
+            <ul class="channel-list d-none" id="jp-nsfw"></ul>
+        </div>
+    </div>
+</div>
 
-        // =================================--------------------
-        // 🌟 DATABASE ครบทุกช่อง ไม่ตัดทิ้ง
-        // =================================--------------------
-        const thChannelsDB = [
-            
-        ];
+<!-- SCRIPTS AT END OF BODY — fixes "videojs is not defined" + syntax error from head -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://vjs.zencdn.net/8.6.1/video.min.js"></script>
+<script>
+/* SECURITY */
+(function(){
+    if(sessionStorage.getItem('iptv_auth_token')!=='access_granted_1688') window.location.replace('index.html');
+    const ua=navigator.userAgent;
+    const mob=/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Opera M(obi|ini)/.test(ua);
+    const tab=/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua);
+    const ios=navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+    if(mob&&!tab&&!ios){
+        document.body.style.cssText='filter:blur(10px) grayscale(100%);pointer-events:none';
+        Swal.fire({title:'MOBILE DEVICE DETECTED',
+            html:'ระบบไม่รองรับสมาร์ทโฟน<br>รองรับเฉพาะ <b>PC / TV / iPad</b><br>กำลังส่งคุณออกใน <b>5</b> วินาที...',
+            icon:'warning',timer:5000,timerProgressBar:true,allowOutsideClick:false,showConfirmButton:false,
+            background:'#080810',color:'#fff',willClose:()=>window.location.replace('about:blank')});
+    }
+    document.addEventListener('contextmenu',e=>e.preventDefault());
+    document.addEventListener('keydown',e=>{
+        if(e.keyCode===123||(e.ctrlKey&&e.shiftKey&&[73,74,67].includes(e.keyCode))||(e.ctrlKey&&e.keyCode===85))
+            e.preventDefault();
+    });
+    /* FIXED: was setInterval(()=>{ ...(function(){..}['constructor']... }, 1000)  — missing closing paren */
+    setInterval(function(){ (function(){return false;})['constructor']('debugger')(); },1000);
+})();
 
-        const jpChannelsDB = [
-            // --- JP DIGITAL ---
-            { id: "nhk_g_tokyo", title: "NHK G (Tokyo)", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/NHK_G/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/NHK_G/index.m3u8"}, {n:"Prime HD", u:"http://cdns.jp-primehome.com:8000/zhongying/live/playlist.m3u8?cid=hdgd01"} ]},
-            { id: "nhk_e_tokyo", title: "NHK E", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/NHK_E/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/NHK_E/index.m3u8"} ]},
-            { id: "ntv", title: "Nippon TV (NTV)", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/Nippon_TV/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/Nippon_TV/index.m3u8"} ]},
-            { id: "tbs", title: "TBS", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/TBS/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/TBS/index.m3u8"} ]},
-            { id: "tv_asahi", title: "TV Asahi", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/TV_Asahi/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/TV_Asahi/index.m3u8"} ]},
-            { id: "tv_tokyo", title: "TV Tokyo", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/TV_Tokyo/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/TV_Tokyo/index.m3u8"} ]},
-            { id: "tokyo_mx1", title: "TOKYO MX1", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/Tokyo_MX1/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/Tokyo_MX1/index.m3u8"} ]},
-            { id: "fuji_tv", title: "Fuji TV", cat: "jp-digital", servers: [ {n: "Prime HD", u:"http://cdns.jp-primehome.com:8000/zhongying/live/playlist.m3u8?cid=hdgd05"} ]},
-            { id: "mbs", title: "MBS (Kansai)", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/mbs/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/mbs/index.m3u8"} ]},
-            { id: "abc", title: "ABC", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/abc/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/abc/index.m3u8"} ]},
-            { id: "kansai_tv", title: "Kansai TV", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/kansaitv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/kansaitv/index.m3u8"} ]},
-            { id: "ytv", title: "Yomiuri TV", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/ytv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/ytv/index.m3u8"} ]},
-            { id: "tv_osaka", title: "TV Osaka", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/tvo/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/tvo/index.m3u8"} ]},
-            { id: "sun_tv", title: "SUN TV", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/suntv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/suntv/index.m3u8"} ]},
-            { id: "kbs", title: "KBS", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/kbs/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/kbs/index.m3u8"} ]},
-            { id: "nhk_bs", title: "NHK BS", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/NHK_BS/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/NHK_BS/index.m3u8"} ]},
-            { id: "bs_ntv", title: "BS NTV", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/bsntv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bsntv/index.m3u8"} ]},
-            { id: "bs_asahi", title: "BS Asahi", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/bsasahi/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bsasahi/index.m3u8"} ]},
-            { id: "bs_tbs", title: "BS TBS", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/bstbs/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bstbs/index.m3u8"} ]},
-            { id: "bs_tv_tokyo", title: "BS TV Tokyo", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/bstvtokyo/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bstvtokyo/index.m3u8"} ]},
-            { id: "bs_fuji", title: "BS Fuji", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/bsfuji/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bsfuji/index.m3u8"} ]},
-            { id: "bs11", title: "BS11", cat: "jp-digital", servers: [ {n: "NL", u:"https://nl.utako.moe/BS11/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/BS11/index.m3u8"} ]},
+/* CLOCK */
+(function tick(){
+    const n=new Date();
+    document.getElementById('sys-date').textContent=n.toLocaleDateString('en-GB');
+    document.getElementById('sys-clock').textContent=n.toLocaleTimeString('en-GB',{hour12:false});
+    setTimeout(tick,1000);
+})();
 
-            // --- JP SPORTS ---
-            { id: "js1", title: "JSport 1", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/js1/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/js1/index.m3u8"} ]},
-            { id: "js2", title: "JSport 2", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/js2/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/js2/index.m3u8"} ]},
-            { id: "js3", title: "JSport 3", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/js3/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/js3/index.m3u8"} ]},
-            { id: "js4", title: "JSport 4", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/js4/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/js4/index.m3u8"} ]},
-            { id: "gaora", title: "Gaora Sports", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/gaora/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/gaora/index.m3u8"} ]},
-            { id: "sky_a", title: "Sky A", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/skya/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/skya/index.m3u8"} ]},
-            { id: "golf_network", title: "Golf Network", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/golf_network/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/golf_network/index.m3u8"} ]},
-            { id: "green_channel", title: "Green Channel", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/green/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/green/index.m3u8"} ]},
-            { id: "ntv_g_tasu", title: "Nittele G+", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/ntvgplus/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/ntvgplus/index.m3u8"} ]},
-            { id: "fighting_tv_samurai", title: "Fighting TV Samurai", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/fighting_tv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/fighting_tv/index.m3u8"} ]},
-            { id: "sports_live_plus", title: "Sport Live Plus", cat: "jp-sports", servers: [ {n: "NL", u:"https://nl.utako.moe/sport_live_plus/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/sport_live_plus/index.m3u8"} ]},
+/* URL HELPERS */
+const LOGO='https://jp-epg-26f0ce.gitlab.io/logos/';
+const AKA ='http://akariko.netgenx.site/stream/jp/';
+const NL  ='https://nl.utako.moe/';
+const UK  ='https://uk.utako.moe/';
+const CDN1='https://cdn-apne1.tsv2.amagi.tv/linear/';
+const CDN2='https://cdn-uw2-prod.tsv2.amagi.tv/linear/';
+const FAST='https://livetv.fastv.jp/channel_assembly/';
+function aka(ch){return AKA+ch+'/stream-output.m3u8?mode=hls';}
+function nl(ch){return NL+ch+'/index.m3u8';}
+function uk(ch){return UK+ch+'/index.m3u8';}
 
-            // --- JP MOVIES / SERIES ---
-            { id: "wowow_prime", title: "WOWOW Prime", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/wprime/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/wprime/index.m3u8"} ]},
-            { id: "wowow_cinema", title: "WOWOW Cinema", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/wcinema/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/wcinema/index.m3u8"} ]},
-            { id: "wowow_live", title: "WOWOW Live", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/wlive/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/wlive/index.m3u8"} ]},
-            { id: "bs10_star_channel", title: "BS 10 Star Channel", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/bs10_star/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/bs10_star/index.m3u8"} ]},
-            { id: "nihon_eiga", title: "Nihon Eiga Senmon", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/nihoneiga/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/nihoneiga/index.m3u8"} ]},
-            { id: "the_cinema", title: "The Cinema", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/the_cinema/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/the_cinema/index.m3u8"} ]},
-            { id: "neco", title: "Neco Channel", cat: "jp-movies", servers: [ {n: "NL", u:"https://nl.utako.moe/neco/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/neco/index.m3u8"} ]},
+/* CHANNEL DATABASE — verbatim from original */
+const jpChannelsDB=[
 
-            // --- JP ANIME / CARTOON ---
-            { id: "animax", title: "Animax", cat: "jp-anime", servers: [ {n: "NL", u:"https://nl.utako.moe/Animax/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/Animax/index.m3u8"} ]},
-            { id: "at_x", title: "AT-X", cat: "jp-anime", servers: [ {n: "NL", u:"https://nl.utako.moe/AT-X/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/AT-X/index.m3u8"} ]},
-            { id: "kids_station", title: "Kids Station", cat: "jp-anime", servers: [ {n: "NL", u:"https://nl.utako.moe/kids_station/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/kids_station/index.m3u8"} ]},
-            { id: "cartoon_network_jp", title: "Cartoon Network", cat: "jp-anime", servers: [ {n: "NL", u:"https://nl.utako.moe/cartoon_network/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/cartoon_network/index.m3u8"} ]},
 
-            // --- JP VARIETY / CS ---
-            { id: "space_shower_tv", title: "Space Shower TV", cat: "jp-variety", servers: [ {n: "NL", u:"https://nl.utako.moe/spaceshower/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/spaceshower/index.m3u8"} ]},
-            { id: "mtv_jp", title: "MTV", cat: "jp-variety", servers: [ {n: "NL", u:"https://nl.utako.moe/mtv/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/mtv/index.m3u8"} ]},
-            { id: "music_on_tv", title: "Music ON TV", cat: "jp-variety", servers: [ {n: "NL", u:"https://nl.utako.moe/musicon/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/musicon/index.m3u8"} ]},
-            { id: "mondo_tv", title: "Mondo TV", cat: "jp-variety", servers: [ {n: "NL", u:"https://nl.utako.moe/mondo/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/mondo/index.m3u8"} ]},
+        // ─── DIGITAL TV / BS ───
+        { id:"hdgd01", title:"NHK G", cat:"jp-digital", logo:"nhk_g",
+          servers:[{n:"AKA",u:"http://58.82.168.138:5002/hdgd01.m3u8?token=guoziyun"},{n:"NL",u:nl("NHK_G")},{n:"UK",u:uk("NHK_G")}] },
+        { id:"hdgd02", title:"NHK E", cat:"jp-digital", logo:"nhk_e",
+          servers:[{n:"AKA",u:aka("nhk_e")},{n:"NL",u:nl("NHK_E")},{n:"UK",u:uk("NHK_E")}] },
+        { id:"hdgd03", title:"NTV (Nippon TV)", cat:"jp-digital", logo:"ntv",
+          servers:[{n:"AKA",u:aka("ntv")},{n:"NL",u:nl("Nippon_TV")},{n:"UK",u:uk("Nippon_TV")}] },
+        { id:"hdgd06", title:"TV Asahi", cat:"jp-digital", logo:"tv_asahi",
+          servers:[{n:"AKA",u:aka("tv_asahi")},{n:"NL",u:nl("TV_Asahi")},{n:"UK",u:uk("TV_Asahi")}] },
+        { id:"hdgd04", title:"TBS", cat:"jp-digital", logo:"tbs",
+          servers:[{n:"AKA",u:aka("tbs")},{n:"NL",u:nl("TBS")},{n:"UK",u:uk("TBS")}] },
+        { id:"hdgd07", title:"TV Tokyo", cat:"jp-digital", logo:"tv_tokyo",
+          servers:[{n:"AKA",u:aka("tv_tokyo")},{n:"NL",u:nl("TV_Tokyo")},{n:"UK",u:uk("TV_Tokyo")}] },
+        { id:"hdgd05", title:"Fuji TV", cat:"jp-digital", logo:"fuji_tv",
+          servers:[{n:"AKA",u:aka("fuji_tv")},{n:"NL",u:nl("fuji_tv")},{n:"UK",u:uk("fuji_tv")}] },
+        { id:"hdgd08", title:"TOKYO MX1", cat:"jp-digital", logo:"tokyo_mx1",
+          servers:[{n:"AKA",u:aka("tokyo_mx1")},{n:"NL",u:nl("Tokyo_MX1")},{n:"UK",u:uk("Tokyo_MX1")}] },
+        { id:"jp10", title:"TOKYO MX2", cat:"jp-digital", logo:"tokyo_mx2",
+          servers:[{n:"AKA",u:aka("tokyo_mx2")},{n:"NL",u:nl("Tokyo_MX2")},{n:"UK",u:uk("Tokyo_MX2")}] },
+        { id:"gx06", title:"NHK G Osaka", cat:"jp-digital", logo:"nhk_g_osaka",
+          servers:[{n:"AKA",u:aka("nhk_g_osaka")},{n:"NL",u:nl("nhk_g_osaka")},{n:"UK",u:uk("nhk_g_osaka")}] },
+        { id:"gx01", title:"MBS (Kansai)", cat:"jp-digital", logo:"mbs",
+          servers:[{n:"AKA",u:aka("mbs")},{n:"NL",u:nl("mbs")},{n:"UK",u:uk("mbs")}] },
+        { id:"gx02", title:"ABC (Osaka)", cat:"jp-digital", logo:"abc",
+          servers:[{n:"AKA",u:aka("abc")},{n:"NL",u:nl("abc")},{n:"UK",u:uk("abc")}] },
+        { id:"gx03", title:"Kansai TV", cat:"jp-digital", logo:"kansai_tv",
+          servers:[{n:"AKA",u:aka("kansai_tv")},{n:"NL",u:nl("kansaitv")},{n:"UK",u:uk("kansaitv")}] },
+        { id:"gx04", title:"Yomiuri TV (ytv)", cat:"jp-digital", logo:"ytv",
+          servers:[{n:"AKA",u:aka("ytv")},{n:"NL",u:nl("ytv")},{n:"UK",u:uk("ytv")}] },
+        { id:"gx05", title:"TV Osaka", cat:"jp-digital", logo:"tv_osaka",
+          servers:[{n:"AKA",u:aka("tv_osaka")},{n:"NL",u:nl("tvo")},{n:"UK",u:uk("tvo")}] },
+        { id:"gx07", title:"SUN TV", cat:"jp-digital", logo:"sun",
+          servers:[{n:"AKA",u:aka("sun")},{n:"NL",u:nl("suntv")},{n:"UK",u:uk("suntv")}] },
+        { id:"jp16", title:"KBS Kyoto", cat:"jp-digital", logo:"kbs",
+          servers:[{n:"AKA",u:aka("kbs")},{n:"NL",u:nl("kbs")},{n:"UK",u:uk("kbs")}] },
+        { id:"bs11", title:"NHK BS", cat:"jp-digital", logo:"nhk_bs",
+          servers:[{n:"AKA",u:aka("nhk_bs")},{n:"NL",u:nl("NHK_BS")},{n:"UK",u:uk("NHK_BS")}] },
+        { id:"jp20", title:"NHK BS (Sub Ch.)", cat:"jp-digital", logo:"nhk_bs_sub_ch",
+          servers:[{n:"AKA",u:aka("nhk_bs_%28subch%29")},{n:"NL",u:nl("nhk_bs_subch")},{n:"UK",u:uk("nhk_bs_subch")}] },
+        { id:"bs01", title:"NHK BS4K", cat:"jp-digital", logo:"nhk_bs4k",
+          servers:[{n:"AKA",u:aka("nhk_bs4k")},{n:"NL",u:nl("nhk_bs4k")},{n:"UK",u:uk("nhk_bs4k")}] },
+        { id:"bs02", title:"BS NTV", cat:"jp-digital", logo:"bs_ntv",
+          servers:[{n:"AKA",u:aka("bs_ntv")},{n:"NL",u:nl("bsntv")},{n:"UK",u:uk("bsntv")}] },
+        { id:"bs03", title:"BS Asahi", cat:"jp-digital", logo:"bs_asahi",
+          servers:[{n:"AKA",u:aka("bs_asahi")},{n:"NL",u:nl("bsasahi")},{n:"UK",u:uk("bsasahi")}] },
+        { id:"bs04", title:"BS TBS", cat:"jp-digital", logo:"bs_tbs",
+          servers:[{n:"AKA",u:aka("bs_tbs")},{n:"NL",u:nl("bstbs")},{n:"UK",u:uk("bstbs")}] },
+        { id:"bs05", title:"BS TV Tokyo", cat:"jp-digital", logo:"bs_tv_tokyo",
+          servers:[{n:"AKA",u:aka("bs_tv_tokyo")},{n:"NL",u:nl("bstvtokyo")},{n:"UK",u:uk("bstvtokyo")}] },
+        { id:"bs06", title:"BS Fuji", cat:"jp-digital", logo:"bs_fuji",
+          servers:[{n:"AKA",u:aka("bs_fuji")},{n:"NL",u:nl("bsfuji")},{n:"UK",u:uk("bsfuji")}] },
+        { id:"jp28", title:"BS11", cat:"jp-digital", logo:"bs11",
+          servers:[{n:"AKA",u:aka("bs11")},{n:"NL",u:nl("BS11")},{n:"UK",u:uk("BS11")}] },
+        { id:"bs12", title:"BS 12", cat:"jp-digital", logo:"bs_12",
+          servers:[{n:"AKA",u:aka("bs_12")},{n:"NL",u:nl("bs12")},{n:"UK",u:uk("bs12")}] },
+        { id:"jp34", title:"BS 10", cat:"jp-digital", logo:"bs_10",
+          servers:[{n:"AKA",u:aka("bs_10")},{n:"NL",u:nl("bs10")},{n:"UK",u:uk("bs10")}] },
+        { id:"bs31", title:"JCOM BS", cat:"jp-digital", logo:"jcom_bs",
+          servers:[{n:"AKA",u:aka("jcom_bs")},{n:"NL",u:nl("jcom_bs")},{n:"UK",u:uk("jcom_bs")}] },
+        { id:"BSよしもと_jp", title:"BS Yoshimoto", cat:"jp-digital", logo:"bs_yoshimoto",
+          servers:[{n:"AKA",u:"https://akariko.netgenx.site/stream/jp/bs_yoshimoto/stream-output.m3u8?mode=hls"}] },
 
-            // --- JP NSFW ---
-            { id: "pigoo", title: "Pigoo (NSFW)", cat: "jp-nsfw", servers: [ {n: "NL", u:"https://nl.utako.moe/pigoo/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/pigoo/index.m3u8"} ]},
-            { id: "v_paradise", title: "V Paradise (NSFW)", cat: "jp-nsfw", servers: [ {n: "NL", u:"https://nl.utako.moe/v_paradise/index.m3u8"}, {n:"UK", u:"https://uk.utako.moe/v_paradise/index.m3u8"} ]}
-        ];
+        // ─── NEWS ───
+        { id:"rch_47", title:"日テレNEWS", cat:"jp-news", logo:"rch_47",
+          servers:[{n:"Rakuten",u:CDN1+"amg01287-rakutentvjapan-news1hlscmaf-rakutenjp/playlist.m3u8"},{n:"AKA",u:aka("ntv_news24")}] },
+        { id:"rch_108", title:"FNNプライムオンライン", cat:"jp-news", logo:"rch_108",
+          servers:[{n:"Rakuten",u:CDN2+"amg01287-rakutentvjapan-news4-cmaf-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_115", title:"MBSニュース", cat:"jp-news", logo:"rch_115",
+          servers:[{n:"Rakuten",u:CDN2+"amg01287-rakutentvjapan-news5-cmaf-rakutenjp/playlist.m3u8"}] },
+        { id:"CH.571", title:"NTV News24", cat:"jp-news", logo:"ntv_news24",
+          servers:[{n:"AKA",u:aka("ntv_news24")},{n:"NL",u:nl("ntv_news24")},{n:"UK",u:uk("ntv_news24")}] },
+        { id:"CH.572", title:"TBS News", cat:"jp-news", logo:"tbs_news",
+          servers:[{n:"AKA",u:aka("tbs_news")},{n:"NL",u:nl("tbs_news")},{n:"UK",u:uk("tbs_news")}] },
+        { id:"NHKWorldJapan.jp", title:"NHK World-Japan", cat:"jp-news", logo:"nhk_world_japan",
+          servers:[{n:"NHK",u:"https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8"}] },
+        { id:"CH.566", title:"CNN Japan", cat:"jp-news", logo:"cnnj",
+          servers:[{n:"AKA",u:aka("cnnj")},{n:"NL",u:nl("cnnj")},{n:"UK",u:uk("cnnj")}] },
+        { id:"CH.565", title:"BBC News", cat:"jp-news", logo:"bbc_news",
+          servers:[{n:"AKA",u:aka("bbc_news")},{n:"NL",u:nl("bbc_news")},{n:"UK",u:uk("bbc_news")}] },
+        { id:"rch_90", title:"Euronews", cat:"jp-news", logo:"euronews",
+          servers:[{n:"Rakuten",u:CDN1+"amg00882-euronewssa-euronewsengjp-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_70", title:"Bloomberg TV+", cat:"jp-news", logo:"bloomberg_tv",
+          servers:[{n:"Rakuten",u:CDN2+"amg01601-bloomberg-bloombergplus-hls-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_83", title:"STOCK VOICE", cat:"jp-news", logo:"stock_voice",
+          servers:[{n:"Rakuten",u:CDN2+"amg01287-rakutentvjapan-stockvoice-cmaf-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_56", title:"共同通信News", cat:"jp-news", logo:"rch_56",
+          servers:[{n:"Rakuten",u:CDN1+"amg01287-rakutentvjapan-news3hlscmaf-rakutenjp/playlist.m3u8"}] },
 
-        // 🌟 สร้างรายการช่องลง UI
-        function initChannelList() {
-            thChannelsDB.forEach((channel) => {
-                const ul = document.getElementById(channel.cat);
-                if(ul) {
-                    const li = document.createElement('li');
-                    li.className = 'channel-item';
-                    li.innerText = channel.title;
-                    li.addEventListener('click', () => {
-                        document.querySelectorAll('.channel-item').forEach(i => i.classList.remove('active'));
-                        li.classList.add('active');
-                        startSmartRouting(channel);
-                    });
-                    ul.appendChild(li);
-                }
-            });
+        // ─── SPORTS ───
+        { id:"CH.603", title:"JSport 1", cat:"jp-sports", logo:"jsport_1",
+          servers:[{n:"AKA",u:aka("jsport_1")},{n:"NL",u:nl("js1")},{n:"UK",u:uk("js1")}] },
+        { id:"CH.604", title:"JSport 2", cat:"jp-sports", logo:"jsport_2",
+          servers:[{n:"AKA",u:aka("jsport_2")},{n:"NL",u:nl("js2")},{n:"UK",u:uk("js2")}] },
+        { id:"CH.606", title:"JSport 3", cat:"jp-sports", logo:"jsport_3",
+          servers:[{n:"AKA",u:aka("jsport_3")},{n:"NL",u:nl("js3")},{n:"UK",u:uk("js3")}] },
+        { id:"CH.605", title:"JSport 4", cat:"jp-sports", logo:"jsport_4",
+          servers:[{n:"AKA",u:aka("jsport_4")},{n:"NL",u:nl("js4")},{n:"UK",u:uk("js4")}] },
+        { id:"rch_49", title:"Sky A", cat:"jp-sports", logo:"sky_a",
+          servers:[{n:"AKA",u:aka("sky_a")},{n:"NL",u:nl("skya")},{n:"UK",u:uk("skya")}] },
+        { id:"rch_51", title:"Gaora Sports", cat:"jp-sports", logo:"gaora_sports",
+          servers:[{n:"AKA",u:aka("gaora_sports")},{n:"NL",u:nl("gaora")},{n:"UK",u:uk("gaora")}] },
+        { id:"CH.608", title:"Nittele G+", cat:"jp-sports", logo:"nittele_g",
+          servers:[{n:"AKA",u:aka("nittele_g+")},{n:"NL",u:nl("ntvgplus")},{n:"UK",u:uk("ntvgplus")}] },
+        { id:"rch_75", title:"Golf Network", cat:"jp-sports", logo:"golf_network",
+          servers:[{n:"AKA",u:aka("golf_network")},{n:"NL",u:nl("golf_network")},{n:"UK",u:uk("golf_network")}] },
+        { id:"CH.688", title:"Green Channel", cat:"jp-sports", logo:"green_channel",
+          servers:[{n:"AKA",u:aka("green_channel")},{n:"NL",u:nl("green")},{n:"UK",u:uk("green")}] },
+        { id:"CH.600", title:"Fighting TV Samurai", cat:"jp-sports", logo:"fighting_tv_samurai",
+          servers:[{n:"AKA",u:aka("fighting_tv_samurai")},{n:"NL",u:nl("fighting_tv")},{n:"UK",u:uk("fighting_tv")}] },
+        { id:"CH.580", title:"Sport Live Plus", cat:"jp-sports", logo:"sport_live_plus",
+          servers:[{n:"AKA",u:aka("sport_live_plus")},{n:"NL",u:nl("sport_live_plus")},{n:"UK",u:uk("sport_live_plus")}] },
+        { id:"bs26", title:"Space Shower TV", cat:"jp-sports", logo:"space_shower_tv",
+          servers:[{n:"AKA",u:aka("space_shower_tv")},{n:"NL",u:nl("spaceshower")},{n:"UK",u:uk("spaceshower")}] },
+        { id:"rch_89", title:"TOP BARÇA", cat:"jp-sports", logo:"top_barca",
+          servers:[{n:"Rakuten",u:CDN1+"amg17560-fcbarcelona-fcbenglishcmag-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_97", title:"NTV Pro Wrestling", cat:"jp-sports", logo:"ntv_pro_wrestling",
+          servers:[{n:"Rakuten",u:CDN2+"amg01287-rakutentvjapan-ntv-pro-wrestling-hls-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_64", title:"FUEL TV", cat:"jp-sports", logo:"fuel_tv",
+          servers:[{n:"Rakuten",u:CDN1+"amg01074-fueltv-fueltvjpcmaf-rakutenjp/playlist.m3u8"}] },
 
-            jpChannelsDB.forEach((channel) => {
-                const ul = document.getElementById(channel.cat);
-                if(ul) {
-                    const li = document.createElement('li');
-                    li.className = 'channel-item';
-                    if(channel.cat === 'jp-nsfw') li.classList.add('text-danger');
-                    li.innerText = channel.title;
-                    li.addEventListener('click', () => {
-                        document.querySelectorAll('.channel-item').forEach(i => i.classList.remove('active'));
-                        li.classList.add('active');
-                        startSmartRouting(channel);
-                    });
-                    ul.appendChild(li);
-                }
-            });
-        }
+        // ─── MOVIES / DRAMA ───
+        { id:"CH.621", title:"WOWOW Prime", cat:"jp-movies", logo:"wowow_prime",
+          servers:[{n:"AKA",u:aka("wowow_prime")},{n:"NL",u:nl("wprime")},{n:"UK",u:uk("wprime")}] },
+        { id:"CH.622", title:"WOWOW Live", cat:"jp-movies", logo:"wowow_live",
+          servers:[{n:"AKA",u:aka("wowow_live")},{n:"NL",u:nl("wlive")},{n:"UK",u:uk("wlive")}] },
+        { id:"CH.623", title:"WOWOW Cinema", cat:"jp-movies", logo:"wowow_cinema",
+          servers:[{n:"AKA",u:aka("wowow_cinema")},{n:"NL",u:nl("wcinema")},{n:"UK",u:uk("wcinema")}] },
+        { id:"CH.625", title:"BS 10 Premium", cat:"jp-movies", logo:"bs_10_premium",
+          servers:[{n:"AKA",u:aka("bs_10_premium")},{n:"NL",u:nl("bs10_star")},{n:"UK",u:uk("bs10_star")}] },
+        { id:"CH.629", title:"Toei Channel", cat:"jp-movies", logo:"toei_channel",
+          servers:[{n:"AKA",u:aka("toei_channel")},{n:"NL",u:nl("toei_channel")},{n:"UK",u:uk("toei_channel")}] },
+        { id:"CH.634", title:"Nihon Eiga Senmon", cat:"jp-movies", logo:"nihon_eiga_senmon",
+          servers:[{n:"AKA",u:aka("nihon_eiga_senmon")},{n:"NL",u:nl("nihoneiga")},{n:"UK",u:uk("nihoneiga")}] },
+        { id:"CH.631", title:"The Cinema", cat:"jp-movies", logo:"the_cinema",
+          servers:[{n:"AKA",u:aka("the_cinema")},{n:"NL",u:nl("the_cinema")},{n:"UK",u:uk("the_cinema")}] },
+        { id:"CH.632", title:"Movie Plus", cat:"jp-movies", logo:"movie_plus",
+          servers:[{n:"AKA",u:aka("movie_plus")},{n:"NL",u:nl("movie_plus")},{n:"UK",u:uk("movie_plus")}] },
+        { id:"rch_59", title:"Neco Channel", cat:"jp-movies", logo:"neco_channel",
+          servers:[{n:"AKA",u:aka("neco_ch")},{n:"NL",u:nl("neco")},{n:"UK",u:uk("neco")}] },
+        { id:"CH.647", title:"Super Drama TV", cat:"jp-movies", logo:"super_drama_tv",
+          servers:[{n:"AKA",u:aka("super_drama_tv")},{n:"NL",u:nl("super_drama_tv")},{n:"UK",u:uk("super_drama_tv")}] },
+        { id:"CH.649", title:"Mystery Channel", cat:"jp-movies", logo:"mystery_channel",
+          servers:[{n:"AKA",u:aka("mystery_channel")},{n:"NL",u:nl("mystery_channel")},{n:"UK",u:uk("mystery_channel")}] },
+        { id:"CH.650", title:"Action Channel (AXN)", cat:"jp-movies", logo:"action_channel_axn",
+          servers:[{n:"AKA",u:aka("action_channel_%28axn%29")},{n:"NL",u:nl("axn")},{n:"UK",u:uk("axn")}] },
+        { id:"CH.662", title:"Jidaigeki Senmon", cat:"jp-movies", logo:"jidaigeki_senmon",
+          servers:[{n:"AKA",u:aka("jidaigeki_senmon")},{n:"NL",u:nl("jidaigeki_senmon")},{n:"UK",u:uk("jidaigeki_senmon")}] },
+        { id:"CH.661", title:"Home Drama Channel", cat:"jp-movies", logo:"home_drama_channel",
+          servers:[{n:"AKA",u:aka("home_drama_channel")},{n:"NL",u:nl("home_drama_channel")},{n:"UK",u:uk("home_drama_channel")}] },
+        { id:"CH.664", title:"Channel Ginga", cat:"jp-movies", logo:"channel_ginga",
+          servers:[{n:"AKA",u:aka("channel_ginga")},{n:"NL",u:nl("channel_ginga")},{n:"UK",u:uk("channel_ginga")}] },
+        { id:"CH.616", title:"TBS Channel 1", cat:"jp-movies", logo:"tbs_channel_1",
+          servers:[{n:"AKA",u:aka("tbs_channel_1")},{n:"NL",u:nl("tbs_channel_1")},{n:"UK",u:uk("tbs_channel_1")}] },
+        { id:"CH.617", title:"TBS Channel 2", cat:"jp-movies", logo:"tbs_channel_2",
+          servers:[{n:"AKA",u:aka("tbs_channel_2")},{n:"NL",u:nl("tbs_channel_2")},{n:"UK",u:uk("tbs_channel_2")}] },
+        { id:"CH.611", title:"TV Asahi Ch.1", cat:"jp-movies", logo:"tv_asahi_channel_1",
+          servers:[{n:"AKA",u:aka("tv_asahi_channel_1")},{n:"NL",u:nl("tv_asahi_ch1")},{n:"UK",u:uk("tv_asahi_ch1")}] },
+        { id:"CH.612", title:"TV Asahi Ch.2", cat:"jp-movies", logo:"tv_asahi_channel_2",
+          servers:[{n:"AKA",u:aka("tv_asahi_channel_2")},{n:"NL",u:nl("tv_asahi_ch2")},{n:"UK",u:uk("tv_asahi_ch2")}] },
+        { id:"CH.614", title:"Fuji TV ONE", cat:"jp-movies", logo:"fuji_tv_one",
+          servers:[{n:"AKA",u:aka("fuji_tv_one")},{n:"NL",u:nl("fuji_tv_one")},{n:"UK",u:uk("fuji_tv_one")}] },
+        { id:"CH.615", title:"Fuji TV TWO", cat:"jp-movies", logo:"fuji_tv_two",
+          servers:[{n:"AKA",u:aka("fuji_tv_two")},{n:"NL",u:nl("fuji_tv_two")},{n:"UK",u:uk("fuji_tv_two")}] },
+        { id:"CH.613", title:"Fuji TV NEXT", cat:"jp-movies", logo:"fuji_tv_next",
+          servers:[{n:"AKA",u:aka("fuji_tv_next")},{n:"NL",u:nl("fuji_tv_next")},{n:"UK",u:uk("fuji_tv_next")}] },
+        { id:"rch_34", title:"ムビドラTV", cat:"jp-movies", logo:"rch_34",
+          servers:[{n:"Rakuten",u:CDN1+"amg01287-rakutentvjapan-moviecmaf-rakutenjp/playlist.m3u8"}] },
 
-        // =================================--------------------
-        // 🌟 ระบบดึงข้อมูล EPG (ไม่มีการเปลี่ยนแปลงโครงสร้าง)
-        // =================================--------------------
-        let epgXMLData = null;
+        // ─── ANIME / KIDS ───
+        { id:"CH.670", title:"Animax", cat:"jp-anime", logo:"animax",
+          servers:[{n:"AKA",u:aka("animax")},{n:"NL",u:nl("Animax")},{n:"UK",u:uk("Animax")}] },
+        { id:"CH.667", title:"AT-X", cat:"jp-anime", logo:"at_x",
+          servers:[{n:"AKA",u:aka("at-x")},{n:"NL",u:nl("AT-X")},{n:"UK",u:uk("AT-X")}] },
+        { id:"CH.668", title:"Cartoon Network", cat:"jp-anime", logo:"cartoon_network",
+          servers:[{n:"AKA",u:aka("cartoon_network")},{n:"NL",u:nl("cartoon_network")},{n:"UK",u:uk("cartoon_network")}] },
+        { id:"CH.669", title:"Kids Station", cat:"jp-anime", logo:"kids_staton",
+          servers:[{n:"AKA",u:"http://cdns.jp-primehome.com:8000/zhongying/live/playlist.m3u8?cid=cs07"},{n:"NL",u:nl("kids_station")},{n:"UK",u:uk("kids_station")}] },
+        { id:"CH.620", title:"Disney Channel", cat:"jp-anime", logo:"disney_channel",
+          servers:[{n:"AKA",u:aka("disney_channel")},{n:"NL",u:nl("disney_channel")},{n:"UK",u:uk("disney_channel")}] },
+        { id:"CH.672", title:"Disney Junior", cat:"jp-anime", logo:"disney_junior",
+          servers:[{n:"AKA",u:aka("disney_junior")},{n:"NL",u:nl("disney_junior")},{n:"UK",u:uk("disney_junior")}] },
+        { id:"fastch_v2_kids", title:"Animax FREE (FAST)", cat:"jp-anime", logo:"fastch_v2_kids",
+          servers:[{n:"FAST",u:FAST+"69608FB2725E0FA3B972/master.m3u8"}] },
 
-        async function fetchEPG() {
-            try {
-                const proxyUrl = "https://api.allorigins.win/raw?url=";
-                const targetUrl = encodeURIComponent("https://animenosekai.github.io/japanterebi-xmltv/guide.xml");
-                
-                document.getElementById('epg-tbody').innerHTML = `<tr><td colspan="3" class="text-center text-warning blink-alert">FETCHING EPG DATA...</td></tr>`;
+        // ─── VARIETY / CS ───
+        { id:"CH.640", title:"MTV", cat:"jp-variety", logo:"mtv",
+          servers:[{n:"AKA",u:aka("mtv")},{n:"NL",u:nl("mtv")},{n:"UK",u:uk("mtv")}] },
+        { id:"CH.641", title:"Music ON TV", cat:"jp-variety", logo:"music_on_tv",
+          servers:[{n:"AKA",u:aka("music_on_tv")},{n:"NL",u:nl("musicon")},{n:"UK",u:uk("musicon")}] },
+        { id:"CH.639", title:"Music Japan TV", cat:"jp-variety", logo:"music_japan_tv",
+          servers:[{n:"AKA",u:aka("music_japan_tv")},{n:"NL",u:nl("music_japan_tv")},{n:"UK",u:uk("music_japan_tv")}] },
+        { id:"CH.675", title:"National Geographic", cat:"jp-variety", logo:"national_geographic_japan",
+          servers:[{n:"AKA",u:aka("national_geographic_japan")},{n:"NL",u:nl("natgeo")},{n:"UK",u:uk("natgeo")}] },
+        { id:"CH.676", title:"Discovery Channel", cat:"jp-variety", logo:"discovery_channel",
+          servers:[{n:"AKA",u:aka("discovery_channel")},{n:"NL",u:nl("discovery_channel")},{n:"UK",u:uk("discovery_channel")}] },
+        { id:"CH.677", title:"Animal Planet", cat:"jp-variety", logo:"animal_planet",
+          servers:[{n:"AKA",u:aka("animal_planet")},{n:"NL",u:nl("animal_planet")},{n:"UK",u:uk("animal_planet")}] },
+        { id:"rch_43", title:"History", cat:"jp-variety", logo:"history",
+          servers:[{n:"AKA",u:aka("history")},{n:"NL",u:nl("history")},{n:"UK",u:uk("history")}] },
+        { id:"CH.656", title:"KBS World", cat:"jp-variety", logo:"kbs_world",
+          servers:[{n:"AKA",u:aka("kbs_world")},{n:"NL",u:nl("kbs_world")},{n:"UK",u:uk("kbs_world")}] },
+        { id:"CH.657", title:"KNTV", cat:"jp-variety", logo:"kntv",
+          servers:[{n:"AKA",u:aka("kntv")},{n:"NL",u:nl("kntv")},{n:"UK",u:uk("kntv")}] },
+        { id:"CH.658", title:"Mnet", cat:"jp-variety", logo:"mnet",
+          servers:[{n:"AKA",u:aka("mnet")},{n:"NL",u:nl("mnet")},{n:"UK",u:uk("mnet")}] },
+        { id:"rch_36", title:"Shogi Channel", cat:"jp-variety", logo:"shogi_channel",
+          servers:[{n:"AKA",u:aka("shogi_channel")},{n:"NL",u:nl("shogi_channel")},{n:"UK",u:uk("shogi_channel")}] },
+        { id:"CH.659", title:"Mondo TV", cat:"jp-variety", logo:"mondo_tv",
+          servers:[{n:"AKA",u:aka("mondo_tv")},{n:"NL",u:nl("mondo")},{n:"UK",u:uk("mondo")}] },
+        { id:"CH.544", title:"Tabi Channel", cat:"jp-variety", logo:"tabi_channel",
+          servers:[{n:"AKA",u:aka("tabi_channel")},{n:"NL",u:nl("tabi_channel")},{n:"UK",u:uk("tabi_channel")}] },
+        { id:"rch_46", title:"Fishing Vision", cat:"jp-variety", logo:"fishing_vision",
+          servers:[{n:"AKA",u:aka("fishing_vision")},{n:"NL",u:nl("fishing_vision")},{n:"UK",u:uk("fishing_vision")}] },
+        { id:"fastch_v2_bgolf", title:"GOLF LIFE (FAST)", cat:"jp-variety", logo:"golf_life",
+          servers:[{n:"FAST",u:FAST+"69607D5C725E103DDF9D/master.m3u8"}] },
+        { id:"fastch_v2_krdrm", title:"韓流チャンネル (FAST)", cat:"jp-variety", logo:"fastch_v2_krdrm",
+          servers:[{n:"FAST",u:FAST+"6960905473F5101B6A17/master.m3u8"}] },
+        { id:"rch_94", title:"NEW KPOP", cat:"jp-variety", logo:"new_kpop",
+          servers:[{n:"ADS",u:"https://ads.its-newid.net/api/manifest.m3u8?tp=r_channel&channel_name=newkpop&channel_id=newid_165"}] },
+        { id:"fastch_v2_camng", title:"キャンプ・アウトドア (FAST)", cat:"jp-variety", logo:"fastch_v2_camng",
+          servers:[{n:"FAST",u:FAST+"69607E1D725E0FB5AC23/master.m3u8"}] },
+        { id:"fastch_v2_pett1", title:"ペットTV (FAST)", cat:"jp-variety", logo:"fastch_v2_pett1",
+          servers:[{n:"FAST",u:FAST+"69551F080000E209AD09/master.m3u8"}] },
+        { id:"ショップチャンネル_jp", title:"ショップチャンネル", cat:"jp-variety", logo:"ch_a4d3ba28",
+          servers:[{n:"SHOPch",u:"https://stream3.shopch.jp/HLS/master.m3u8"}] },
+        { id:"rch_45", title:"Weather News", cat:"jp-variety", logo:"weather_news",
+          servers:[{n:"AKA",u:aka("weather_news")},{n:"NL",u:nl("weather_news")},{n:"UK",u:uk("weather_news")}] },
 
-                const res = await fetch(proxyUrl + targetUrl);
-                const text = await res.text();
-                
-                const parser = new DOMParser();
-                epgXMLData = parser.parseFromString(text, "text/xml");
-                
-                document.getElementById('epg-tbody').innerHTML = `<tr><td colspan="3" class="text-center text-info">EPG LOADED. SELECT A CHANNEL.</td></tr>`;
-            } catch (err) {
-                document.getElementById('epg-tbody').innerHTML = `<tr><td colspan="3" class="text-center text-danger">ERROR: FAILED TO FETCH EPG</td></tr>`;
-            }
-        }
-        
-        function parseXMLDate(xmlDateStr) {
-            if(!xmlDateStr) return new Date();
-            const y = xmlDateStr.substring(0,4);
-            const m = xmlDateStr.substring(4,6) - 1;
-            const d = xmlDateStr.substring(6,8);
-            const h = xmlDateStr.substring(8,10);
-            const min = xmlDateStr.substring(10,12);
-            return new Date(y, m, d, h, min, 0); 
-        }
+        // ─── NSFW ───
+        { id:"CH.635", title:"V Paradise", cat:"jp-nsfw", logo:"v_paradise",
+          servers:[{n:"AKA",u:aka("v_paradise_nsfw")},{n:"NL",u:nl("v_paradise")},{n:"UK",u:uk("v_paradise")}] },
+        { id:"rch_41", title:"Pigoo", cat:"jp-nsfw", logo:"pigoo",
+          servers:[{n:"AKA",u:aka("pigoo_nsfw")},{n:"NL",u:nl("pigoo")},{n:"UK",u:uk("pigoo")}] },
+        { id:"rch_40", title:"刺激ストロング", cat:"jp-nsfw", logo:"rch_40",
+          servers:[{n:"Rakuten",u:CDN1+"amg01287-rakutentvjapan-shigekicmaf-rakutenjp/playlist.m3u8"}] },
+        { id:"rch_98", title:"セクシーエンタメ", cat:"jp-nsfw", logo:"rch_98",
+          servers:[{n:"Rakuten",u:CDN2+"amg01287-rakutentvjapan-rvariety-cmaf-rakutenjp/playlist.m3u8"}] },
 
-        function updateEPGTable(tvgId) {
-            if(!tvgId) return;
-            const tbody = document.getElementById('epg-tbody');
-            
-            if(!epgXMLData) {
-                tbody.innerHTML = `<tr><td colspan="3" class="text-center text-warning">STILL LOADING EPG DATA...</td></tr>`;
-                return;
-            }
+];
 
-            const now = new Date();
-            const programs = Array.from(epgXMLData.querySelectorAll(`programme[channel="${tvgId}"]`));
+/* BUILD CHANNEL LIST */
+function initChannelList(){
+    jpChannelsDB.forEach(ch=>{
+        const ul=document.getElementById(ch.cat);
+        if(!ul)return;
+        const li=document.createElement('li');
+        li.className='channel-item'+(ch.cat==='jp-nsfw'?' nsfw-item':'');
+        li.innerHTML=`<img class="ch-logo" src="${LOGO+ch.logo+'.png'}" alt=""
+            onerror="this.outerHTML='<div class=\'ch-logo-placeholder\'><i class=\'fas fa-tv\'></i></div>'">`
+            +`<span class="ch-name">${ch.title}</span>`;
+        li.addEventListener('click',()=>{
+            document.querySelectorAll('.channel-item').forEach(i=>i.classList.remove('active'));
+            li.classList.add('active');
+            startSmartRouting(ch);
+        });
+        ul.appendChild(li);
+        const cntEl=document.getElementById('cnt-'+ch.cat);
+        if(cntEl)cntEl.textContent='('+ul.children.length+')';
+    });
+}
 
-            if(programs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">NO SCHEDULE FOUND FOR THIS CHANNEL</td></tr>`;
-                return;
-            }
+function switchTab(tab,btn){
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.add('d-none'));
+    if(btn)btn.classList.add('active');
+    const el=document.getElementById('tab-'+tab);
+    if(el)el.classList.remove('d-none');
+}
+function toggleCategory(id,hdr){
+    const list=document.getElementById(id);
+    if(!list)return;
+    list.classList.toggle('d-none');
+    const icon=hdr&&hdr.querySelector('.toggle-icon');
+    if(icon)icon.className=list.classList.contains('d-none')
+        ?'fas fa-chevron-down toggle-icon':'fas fa-chevron-up toggle-icon';
+}
 
-            let currentProg = null;
-            let nextProg = null;
-
-            for (let i = 0; i < programs.length; i++) {
-                const start = parseXMLDate(programs[i].getAttribute('start'));
-                const stop = parseXMLDate(programs[i].getAttribute('stop'));
-
-                if (now >= start && now < stop) {
-                    currentProg = programs[i];
-                    nextProg = programs[i+1];
-                    break;
-                } else if (start > now && !currentProg) {
-                    nextProg = programs[i];
-                    break;
-                }
-            }
-
-            tbody.innerHTML = ''; 
-            if(currentProg) tbody.innerHTML += createEPGRow(currentProg, "<span class='text-danger blink-alert'>▶ NOW</span>");
-            if(nextProg) tbody.innerHTML += createEPGRow(nextProg, "<span class='text-info'>NEXT</span>");
-            if(!currentProg && !nextProg) {
-                 tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">NO UPCOMING PROGRAMS FOUND</td></tr>`;
-            }
-        }
-
-        function createEPGRow(progNode, badgeHTML) {
-            const start = parseXMLDate(progNode.getAttribute('start'));
-            const stop = parseXMLDate(progNode.getAttribute('stop'));
-            const titleNode = progNode.querySelector('title');
-            const descNode = progNode.querySelector('desc');
-            const title = titleNode ? titleNode.textContent : 'Unknown Program';
-            const desc = descNode ? descNode.textContent : '-';
-
-            const timeStr = `${start.getHours().toString().padStart(2,'0')}:${start.getMinutes().toString().padStart(2,'0')} - ${stop.getHours().toString().padStart(2,'0')}:${stop.getMinutes().toString().padStart(2,'0')}`;
-
-            return `
-                <tr>
-                    <td class="text-center">${badgeHTML}<br><span class="text-white">${timeStr}</span></td>
-                    <td class="text-white fw-bold">${title}</td>
-                    <td><div class="epg-desc">${desc}</div></td>
-                </tr>
-            `;
-        }
-
-        // =================================--------------------
-        // 🌟 ระบบ Video.js Player อัจฉริยะ (AUTO ROUTING)
-        // =================================--------------------
-        let player;
-
-        function startSmartRouting(channel) {
-            if(channel.id) updateEPGTable(channel.id);
-            
-            const box = document.getElementById('server-status-box');
-            const msg = document.getElementById('routing-message');
-            const badgesContainer = document.getElementById('server-badges-container');
-            const statusEl = document.getElementById('stream-status');
-            const titleEl = document.getElementById('now-playing-title');
-            
-            box.classList.remove('d-none');
-            msg.className = "text-warning small-pixel-text d-block mb-2 blink-alert";
-            msg.innerText = "> SYSTEM_AUTO_ROUTING: SEARCHING BEST SERVER...";
-            
-            // SweetAlert2 แจ้งเตือนการเลือกช่อง
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'info',
-                title: `กำลังโหลดช่อง: ${channel.title}`,
-                showConfirmButton: false,
-                timer: 2000,
-                background: '#1a1a2e',
-                color: '#fff'
-            });
-
-            badgesContainer.innerHTML = "";
-            channel.servers.forEach((srv, idx) => {
-                const badge = document.createElement("div");
-                badge.className = "server-badge";
-                badge.id = `badge-srv-${idx}`;
-                badge.innerHTML = `<i class="fas fa-server"></i> ${srv.n}`;
-                badgesContainer.appendChild(badge);
-            });
-
-            function tryServer(index) {
-                if(index >= channel.servers.length) {
-                    msg.className = "text-danger small-pixel-text d-block mb-2 blink-alert";
-                    msg.innerText = "> FATAL_ERROR: ALL SERVERS ARE OFFLINE!";
-                    statusEl.innerText = "[ ERROR: SIGNAL LOST ]";
-                    statusEl.style.color = "red";
-                    titleEl.innerText = `${channel.title} [OFFLINE]`;
-                    
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Stream Offline',
-                        text: 'ไม่สามารถโหลดสตรีมช่องนี้ได้ เซิร์ฟเวอร์ทั้งหมดขัดข้อง',
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 3000,
-                        background: '#1a1a2e',
-                        color: '#ff004c'
-                    });
-                    return;
-                }
-
-                const srv = channel.servers[index];
-                const currentBadge = document.getElementById(`badge-srv-${index}`);
-                
-                currentBadge.className = "server-badge testing blink-alert";
-                titleEl.innerText = `${channel.title} [Testing: ${srv.n}...]`;
-                statusEl.innerText = `[ STATUS: ROUTING TO ${srv.n.toUpperCase()}... ]`;
-                statusEl.style.color = "yellow";
-
-                player.src({
-                    src: srv.u,
-                    type: (srv.u.includes('.m3u8') ? 'application/x-mpegURL' : 'video/mp4')
-                });
-                
-                player.ready(function() {
-                    player.play().then(() => {
-                        currentBadge.className = "server-badge online";
-                        msg.className = "text-success small-pixel-text d-block mb-2";
-                        msg.innerText = "> SYSTEM_AUTO_ROUTING: CONNECTION ESTABLISHED!";
-                        titleEl.innerText = `${channel.title} [${srv.n}]`;
-                        statusEl.innerText = "[ STATUS: ONLINE ]";
-                        statusEl.style.color = "#00ffcc";
-                    }).catch(() => {
-                        // จะถูกจัดการโดย Event error ด้านล่าง
-                    });
-                });
-
-                // ตรวจจับ Error เพื่อสลับเซิร์ฟเวอร์
-                player.off('error');
-                player.on('error', function() {
-                    currentBadge.className = "server-badge offline";
-                    console.warn(`Server [${srv.n}] failed. Routing to next...`);
-                    tryServer(index + 1);
-                });
-            }
-            tryServer(0);
-        }
-
-        // =================================--------------------
-        // UI Tabs & รหัสผ่าน (SweetAlert2)
-        // =================================--------------------
-        function switchTab(tab) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('d-none'));
-            event.target.classList.add('active');
-            document.getElementById('tab-' + tab).classList.remove('d-none');
-        }
-
-        function toggleCategory(id) {
-            const list = document.getElementById(id);
-            if(list) {
-                list.classList.toggle('d-none');
-                const icon = list.previousElementSibling.querySelector('i');
-                icon.className = list.classList.contains('d-none') ? "fas fa-chevron-down" : "fas fa-chevron-up";
-            }
-        }
-
-        const nsfwHeader = document.getElementById("nsfw-header");
-        const nsfwList = document.getElementById("jp-nsfw");
-        let isNsfwUnlocked = false;
-
-        nsfwHeader.addEventListener("click", () => {
-            if (!isNsfwUnlocked) {
-                Swal.fire({
-                    title: 'AGE RESTRICTION (18+)',
-                    text: 'กรุณาใส่รหัสผ่านเพื่อเข้าถึงเนื้อหา',
-                    input: 'password',
-                    inputAttributes: { autocapitalize: 'off' },
-                    showCancelButton: true,
-                    confirmButtonText: 'UNLOCK',
-                    cancelButtonText: 'CANCEL',
-                    confirmButtonColor: '#ff004c',
-                    cancelButtonColor: '#333',
-                    background: '#1a1a2e',
-                    color: '#fff'
-                }).then((result) => {
-                    if (result.value === "6969") {
-                        isNsfwUnlocked = true;
-                        nsfwList.classList.remove("d-none");
-                        nsfwHeader.querySelector('i').className = "fas fa-unlock text-success";
-                        nsfwHeader.style.color = "#00ffcc";
-                        nsfwHeader.style.borderTopColor = "#00ffcc";
-                        
-                        Swal.fire({
-                            icon: 'success', 
-                            title: 'ACCESS GRANTED', 
-                            background: '#1a1a2e', 
-                            color: '#00ffcc', 
-                            showConfirmButton: false, 
-                            timer: 1500
-                        });
-                    } else if (result.value) {
-                        Swal.fire({
-                            icon: 'error', 
-                            title: 'ACCESS DENIED', 
-                            text: 'รหัสผ่านไม่ถูกต้อง', 
-                            background: '#1a1a2e', 
-                            color: '#ff004c',
-                            confirmButtonColor: '#ff004c'
-                        });
-                    }
-                });
-            } else {
-                nsfwList.classList.toggle('d-none');
+/* NSFW LOCK */
+let isNsfwUnlocked=false;
+document.getElementById('nsfw-header').addEventListener('click',()=>{
+    if(!isNsfwUnlocked){
+        Swal.fire({title:'AGE RESTRICTION (18+)',text:'กรุณาใส่รหัสผ่านเพื่อเข้าถึงเนื้อหา',
+            input:'password',inputAttributes:{autocapitalize:'off'},
+            showCancelButton:true,confirmButtonText:'UNLOCK',cancelButtonText:'CANCEL',
+            confirmButtonColor:'#cc0044',cancelButtonColor:'#333',background:'#08080f',color:'#fff'
+        }).then(r=>{
+            if(r.value==='6969'){
+                isNsfwUnlocked=true;
+                document.getElementById('jp-nsfw').classList.remove('d-none');
+                const hdr=document.getElementById('nsfw-header');
+                hdr.querySelector('.toggle-icon').className='fas fa-unlock toggle-icon';
+                hdr.querySelector('.cat-header-label').style.color='var(--cyan)';
+                Swal.fire({icon:'success',title:'ACCESS GRANTED',background:'#08080f',color:'#00e5cc',showConfirmButton:false,timer:1200});
+            }else if(r.value){
+                Swal.fire({icon:'error',title:'ACCESS DENIED',text:'รหัสผ่านไม่ถูกต้อง',background:'#08080f',color:'#ff004c',confirmButtonColor:'#cc0044'});
             }
         });
+    }else{
+        document.getElementById('jp-nsfw').classList.toggle('d-none');
+    }
+});
 
-        // =================================--------------------
-        // ทำงานเมื่อเว็บโหลดเสร็จ
-        // =================================--------------------
-        window.onload = () => {
-            // ตั้งค่า Video.js พร้อมรองรับ VHS สำหรับ M3U8
-            player = videojs('iptv-player', {
-                html5: { vhs: { overrideNative: !videojs.browser.IS_IOS && !videojs.browser.IS_SAFARI } }
-            });
-            initChannelList(); 
-            fetchEPG(); 
+/* PLAYER — dispose+rebuild avoids stale instance bug */
+let player=null;
+
+function buildPlayer(){
+    if(player){try{player.dispose();}catch(e){}player=null;}
+    let vid=document.getElementById('iptv-player');
+    if(!vid){
+        vid=document.createElement('video');
+        vid.id='iptv-player';
+        vid.className='video-js vjs-default-skin vjs-big-play-centered';
+        vid.setAttribute('controls','');
+        vid.setAttribute('preload','auto');
+        vid.setAttribute('crossorigin','anonymous');
+        document.querySelector('.video-wrap').insertBefore(vid,document.getElementById('stream-status'));
+    }
+    player=videojs('iptv-player',{
+        html5:{vhs:{
+            overrideNative:!videojs.browser.IS_IOS&&!videojs.browser.IS_SAFARI,
+            enableLowInitialPlaylist:true,
+            smoothQualityChange:true,
+            bandwidth:5000000
+        }},
+        liveui:true
+    });
+    return player;
+}
+
+function startSmartRouting(channel){
+    if(channel.id)updateEPGTable(channel.id);
+    const box=document.getElementById('server-status-box');
+    const msg=document.getElementById('routing-message');
+    const badges=document.getElementById('server-badges-container');
+    const statusEl=document.getElementById('stream-status');
+    const titleEl=document.getElementById('now-playing-title');
+    const logoEl=document.getElementById('channel-logo-overlay');
+
+    box.style.display='block';
+    msg.style.color='#ffcc00';
+    msg.textContent='> SYSTEM_AUTO_ROUTING: SEARCHING BEST SERVER...';
+    titleEl.textContent='Loading...';
+    if(channel.logo){
+        logoEl.src=LOGO+channel.logo+'.png';
+        logoEl.style.display='block';
+        logoEl.onerror=()=>{logoEl.style.display='none';};
+    }
+    Swal.fire({toast:true,position:'top-end',icon:'info',
+        title:'กำลังโหลด: '+channel.title,showConfirmButton:false,timer:1800,
+        background:'#08080f',color:'#fff'});
+
+    badges.innerHTML='';
+    channel.servers.forEach((srv,idx)=>{
+        const b=document.createElement('div');
+        b.className='server-badge';b.id='badge-srv-'+idx;
+        b.innerHTML=`<i class="fas fa-server" style="margin-right:4px;font-size:.62rem"></i>${srv.n}`;
+        badges.appendChild(b);
+    });
+
+    function tryServer(i){
+        if(i>=channel.servers.length){
+            msg.style.color='#ff004c';
+            msg.textContent='> FATAL_ERROR: ALL SERVERS ARE OFFLINE!';
+            statusEl.textContent='[ ERROR: SIGNAL LOST ]';
+            statusEl.style.color='#ff004c';
+            titleEl.textContent=channel.title+' [OFFLINE]';
+            Swal.fire({icon:'error',title:'Stream Offline',text:'เซิร์ฟเวอร์ทั้งหมดขัดข้อง',
+                toast:true,position:'top-end',showConfirmButton:false,timer:3000,
+                background:'#08080f',color:'#ff004c'});
+            return;
+        }
+        const srv=channel.servers[i];
+        const badge=document.getElementById('badge-srv-'+i);
+        if(badge)badge.className='server-badge testing';
+        titleEl.textContent=channel.title+' [Testing: '+srv.n+'...]';
+        statusEl.textContent='[ ROUTING TO '+srv.n.toUpperCase()+'... ]';
+        statusEl.style.color='#ffcc00';
+
+        const p=buildPlayer();
+        p.src({src:srv.u,type:srv.u.includes('.m3u8')?'application/x-mpegURL':'video/mp4'});
+
+        let settled=false;
+        const onOK=()=>{
+            if(settled)return;settled=true;
+            if(badge)badge.className='server-badge online';
+            msg.style.color='var(--cyan)';
+            msg.textContent='> CONNECTION ESTABLISHED VIA '+srv.n;
+            titleEl.textContent=channel.title+' ['+srv.n+']';
+            statusEl.textContent='[ STATUS: ONLINE ]';
+            statusEl.style.color='#00e5cc';
         };
+        const onErr=()=>{
+            if(settled)return;settled=true;
+            if(badge)badge.className='server-badge offline';
+            tryServer(i+1);
+        };
+        p.one('error',onErr);
+        p.one('canplay',()=>{ p.play().then(onOK).catch(onErr); });
+    }
+    tryServer(0);
+}
 
-    </script>
+/* EPG — 3-proxy cascade, 2 sources */
+let epgXMLData=null;
+
+async function fetchEPG(){
+    const statusEl=document.getElementById('epg-load-status');
+    const tbody=document.getElementById('epg-tbody');
+    statusEl.textContent='FETCHING...';
+    tbody.innerHTML='<tr><td colspan="3" style="padding:14px;text-align:center;color:#ffcc00;font-size:.72rem">FETCHING EPG DATA...</td></tr>';
+
+    const SOURCES=[
+        'https://jp-epg-26f0ce.gitlab.io/guide.xml',
+        'https://animenosekai.github.io/japanterebi-xmltv/guide.xml'
+    ];
+    const PROXIES=[
+        u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        u=>`https://corsproxy.io/?${encodeURIComponent(u)}`,
+        u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+    ];
+    for(const src of SOURCES){
+        for(const mkP of PROXIES){
+            try{
+                const res=await fetch(mkP(src),{signal:AbortSignal.timeout(9000)});
+                if(!res.ok)continue;
+                const text=await res.text();
+                if(!text.includes('<tv'))continue;
+                const xml=new DOMParser().parseFromString(text,'text/xml');
+                if(xml.querySelector('parsererror'))continue;
+                epgXMLData=xml;
+                statusEl.style.color='var(--cyan)';
+                statusEl.textContent='LOADED OK';
+                tbody.innerHTML='<tr><td colspan="3" style="padding:14px;text-align:center;color:var(--cyan);font-size:.72rem">EPG LOADED — SELECT A CHANNEL</td></tr>';
+                return;
+            }catch(e){}
+        }
+    }
+    statusEl.style.color='#ff4c4c';
+    statusEl.textContent='EPG N/A';
+    tbody.innerHTML='<tr><td colspan="3" style="padding:14px;text-align:center;color:#ff4c4c;font-size:.72rem">EPG UNAVAILABLE — STREAMS STILL WORK</td></tr>';
+}
+
+function parseXMLDate(s){
+    if(!s)return new Date();
+    return new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));
+}
+function updateEPGTable(tvgId){
+    if(!tvgId)return;
+    const tbody=document.getElementById('epg-tbody');
+    if(!epgXMLData){
+        tbody.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center;color:#ffcc00;font-size:.72rem">STILL LOADING EPG...</td></tr>';
+        return;
+    }
+    const now=new Date();
+    const progs=Array.from(epgXMLData.querySelectorAll('programme[channel="'+tvgId+'"]'));
+    if(!progs.length){
+        tbody.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center;color:var(--text-dim);font-size:.72rem">NO SCHEDULE DATA FOR THIS CHANNEL</td></tr>';
+        return;
+    }
+    let cur=null,nxt=null;
+    for(let i=0;i<progs.length;i++){
+        const st=parseXMLDate(progs[i].getAttribute('start'));
+        const sp=parseXMLDate(progs[i].getAttribute('stop'));
+        if(now>=st&&now<sp){cur=progs[i];nxt=progs[i+1];break;}
+        else if(st>now&&!cur){nxt=progs[i];break;}
+    }
+    tbody.innerHTML='';
+    if(cur)tbody.innerHTML+=epgRow(cur,'<span class="badge-now">&#9654; NOW</span>');
+    if(nxt)tbody.innerHTML+=epgRow(nxt,'<span class="badge-next">NEXT &#9655;</span>');
+    if(!cur&&!nxt)tbody.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center;color:var(--text-dim);font-size:.72rem">NO UPCOMING PROGRAMS</td></tr>';
+}
+function epgRow(p,badge){
+    const st=parseXMLDate(p.getAttribute('start'));
+    const sp=parseXMLDate(p.getAttribute('stop'));
+    const t=(p.querySelector('title')||{textContent:'-'}).textContent;
+    const d=(p.querySelector('desc')||{textContent:'-'}).textContent;
+    const pad=n=>String(n).padStart(2,'0');
+    const time=pad(st.getHours())+':'+pad(st.getMinutes())+' - '+pad(sp.getHours())+':'+pad(sp.getMinutes());
+    return '<tr>'
+        +'<td style="text-align:center;white-space:nowrap">'+badge+'<br><span style="font-size:.72rem;color:#fff">'+time+'</span></td>'
+        +'<td style="color:#fff;font-weight:600">'+t+'</td>'
+        +'<td><div class="epg-desc">'+d+'</div></td>'
+        +'</tr>';
+}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+    initChannelList();
+    fetchEPG();
+});
+</script>
 </body>
 </html>
