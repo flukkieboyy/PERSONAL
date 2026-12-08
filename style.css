@@ -1,228 +1,302 @@
 :root {
     --shadow-black: #0a0a0a;
     --crimson-purple: #8A034F;
-    --crimson-light: #C71585;
-    --text-white: #fff;
-    --cyber: #00ffcc;
-    --ease: cubic-bezier(.22, 1, .36, 1);
-    --pixel: 'Press Start 2P', 'Chakra Petch', sans-serif;
+    --crimson-light: #C71585; 
+    --text-white: #ffffff;
 }
 
 * {
     margin: 0; padding: 0; box-sizing: border-box;
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="8" height="8" fill="white" stroke="black" stroke-width="1"/></svg>'), auto !important;
-    user-select: none; -webkit-tap-highlight-color: transparent;
+    user-select: none;
 }
-input[type="file"], input[type="password"] { user-select: text; }
 
-html, body { height: 100%; }
+/* เพิ่ม Chakra Petch เป็นฟอนต์สำรองสำหรับภาษาไทยทั่วทั้งเว็บ */
 body {
-    background: var(--shadow-black); color: var(--text-white);
-    font-family: var(--pixel); overflow: hidden;
-    -webkit-font-smoothing: antialiased; text-rendering: optimizeSpeed;
+    background-color: var(--shadow-black); color: var(--text-white);
+    font-family: 'Press Start 2P', 'Chakra Petch', cursive; overflow: hidden;
 }
-button { font-family: inherit; background: none; border: 0; color: inherit; }
-a { text-decoration: none; color: inherit; }
-:focus-visible { outline: 2px solid var(--cyber); outline-offset: 2px; }
 
-/* ---------- Screens ---------- */
-.screen {
-    position: fixed; inset: 0; width: 100%; height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    transition: opacity .6s var(--ease), transform .6s var(--ease), visibility .6s;
-}
-.screen.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03); }
-#intro-screen.is-hidden { transform: scale(.97); }
-#main-screen { display: flex; }
-
-/* ---------- Background ---------- */
 #bg-video {
-    position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%;
-    z-index: -2; object-fit: cover; transform: translate3d(-50%, -50%, 0);
-    opacity: 0; transition: opacity 1.2s ease; will-change: opacity;
-}
-#bg-video.on, #video-overlay.on { opacity: 1; }
-#video-overlay {
-    position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
-    background-image: radial-gradient(rgba(255,255,255,.15) 1px, transparent 1px);
-    background-size: 4px 4px; background-color: rgba(10,10,10,.8);
+    position: absolute; top: 50%; left: 50%;
+    min-width: 100%; min-height: 100%;
+    z-index: -2; transform: translateX(-50%) translateY(-50%); object-fit: cover;
 }
 
-/* ---------- Terminal / Intro ---------- */
-.terminal-box {
-    background: rgba(10,10,10,.9); border: 2px solid var(--crimson-purple);
-    box-shadow: 0 0 15px var(--crimson-purple); width: 90%; max-width: 600px; line-height: 2; font-size: .8rem;
-    animation: rise .7s var(--ease) both;
+#video-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+    background-size: 4px 4px; background-color: rgba(10, 10, 10, 0.8);
 }
+
+.terminal-box {
+    background-color: rgba(10, 10, 10, 0.9); border: 2px solid var(--crimson-purple);
+    box-shadow: 0 0 15px var(--crimson-purple); width: 90%; max-width: 600px; line-height: 2; font-size: 0.8rem;
+}
+
 @media (min-width: 768px) { .terminal-box { font-size: 1rem; } }
-@keyframes rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
 
 .sys-title { color: var(--crimson-light); font-size: 1.2rem; text-shadow: 2px 2px var(--shadow-black); }
-.glitch-text { color: var(--text-white); word-break: break-all; }
-.blink { animation: blinker 1s steps(2, start) infinite; }
+.glitch-text { color: var(--text-white); }
+.blink { animation: blinker 1s linear infinite; }
 @keyframes blinker { 50% { opacity: 0; } }
-#enter-btn:not([hidden]) { animation: rise .5s var(--ease) both; }
 
-/* ---------- Buttons ---------- */
 .pixel-btn {
-    background: transparent; color: var(--crimson-light);
-    border: 2px solid var(--crimson-purple); padding: 10px 20px; font-size: .9rem;
-    transition: background-color .25s, color .25s, box-shadow .25s, transform .15s;
+    background-color: transparent; color: var(--crimson-light);
+    border: 2px solid var(--crimson-purple); padding: 10px 20px;
+    font-family: inherit; font-size: 0.9rem; transition: 0.3s;
 }
-.pixel-btn:hover { background: var(--crimson-purple); color: #fff; box-shadow: 0 0 10px var(--crimson-light); }
-.pixel-btn:active { transform: scale(.97); }
-.pixel-btn:disabled { opacity: .6; }
+.pixel-btn:hover {
+    background-color: var(--crimson-purple); color: var(--text-white); box-shadow: 0 0 10px var(--crimson-light);
+}
+
+.pixel-name {
+    color: var(--text-white); text-shadow: 4px 4px var(--crimson-purple);
+    font-size: clamp(1.5rem, 5vw, 4rem); letter-spacing: 2px;
+}
+
+/* เปลี่ยนฟอนต์ไทยจาก Kanit เป็น Chakra Petch และปรับความหนาให้เข้าธีม System */
+.thai-greet {
+    font-family: 'Press Start 2P', 'Chakra Petch', sans-serif; font-weight: 600;
+    font-size: clamp(1rem, 3vw, 1.5rem); transition: opacity 0.5s ease-in-out;
+}
+
+.fade-in-delayed {
+    opacity: 0;
+    animation: fadeIn 2s forwards;
+    animation-delay: 2.5s;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* --- Player & Socials --- */
+.pixel-player {
+    background-color: rgba(10, 10, 10, 0.9); border: 2px solid var(--crimson-purple);
+    box-shadow: 4px 4px 0px var(--crimson-purple), 0px 0px 15px rgba(138, 3, 79, 0.5);
+    width: 90%; max-width: 350px;
+}
+
+.player-display { background-color: #000; border: inset 2px var(--crimson-purple); padding: 10px; }
+
+/* บังคับใช้ Chakra Petch กับข้อความเล็กๆ เช่น ชื่อเพลงภาษาไทย */
+.small-pixel-text { font-family: 'Press Start 2P', 'Chakra Petch', sans-serif; font-size: 0.6rem; line-height: 1.5; }
+@media (min-width: 768px) { .small-pixel-text { font-size: 0.7rem; } }
 
 .pixel-btn-icon {
-    background: var(--shadow-black); color: #fff; border: 2px solid var(--crimson-purple);
-    width: 40px; height: 40px; display: flex; justify-content: center; align-items: center;
-    box-shadow: 2px 2px 0 var(--crimson-light); font-size: 1rem;
-    transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s;
+    background: var(--shadow-black); color: var(--text-white);
+    border: 2px solid var(--crimson-purple); width: 40px; height: 40px;
+    display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: 2px 2px 0px var(--crimson-light);
 }
-.pixel-btn-icon:hover { background: var(--crimson-purple); transform: translate3d(0, 2px, 0); box-shadow: 0 0 0 var(--crimson-light); }
-.pixel-btn-icon:active { transform: translate3d(0, 4px, 0); box-shadow: none; }
-
-/* ---------- Main ---------- */
-.clock-box { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 16px; z-index: 3; }
-.content-wrapper { z-index: 3; margin-bottom: 8rem; padding: 0 12px; }
-.pixel-name {
-    color: #fff; text-shadow: 4px 4px var(--crimson-purple);
-    font-size: clamp(1.5rem, 5vw, 4rem); letter-spacing: 2px; min-height: 1.2em; font-weight: 400;
+.pixel-btn-icon:hover {
+    background: var(--crimson-purple); transform: translateY(2px); box-shadow: 0px 0px 0px var(--crimson-light);
+    color: var(--text-white);
 }
-.thai-greet {
-    font-family: var(--pixel); font-weight: 600; font-size: clamp(1rem, 3vw, 1.5rem);
-    transition: opacity .5s ease; min-height: 1.6em;
+.pixel-btn-icon:active { transform: translateY(4px); box-shadow: none; }
+
+/* --- Clock & Toast --- */
+.pixel-clock {
+    text-shadow: 2px 2px var(--shadow-black), 0 0 5px var(--crimson-purple);
+    letter-spacing: 1px;
 }
-.social-links, .clock-box, .footer-credit { opacity: 0; transform: translate3d(0, 10px, 0); }
-#main-screen.live .social-links, #main-screen.live .clock-box { animation: rise 1s var(--ease) 1.6s both; }
-#main-screen.live .footer-credit { animation: fadeFoot 1s ease 2s both; }
-@keyframes fadeFoot { to { opacity: .7; transform: none; } }
 
-.small-pixel-text { font-family: var(--pixel); font-size: .6rem; line-height: 1.5; }
-@media (min-width: 768px) { .small-pixel-text { font-size: .7rem; } }
-.text-crimson { color: var(--crimson-light); }
-.text-truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.footer-credit { position: absolute; bottom: 0; width: 100%; text-align: center; padding-bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 1; }
-
-/* ---------- Player ---------- */
-.pixel-player {
-    position: absolute; bottom: calc(2.2rem + env(safe-area-inset-bottom)); z-index: 2;
-    background: rgba(10,10,10,.9); border: 2px solid var(--crimson-purple);
-    box-shadow: 4px 4px 0 var(--crimson-purple), 0 0 15px rgba(138,3,79,.5);
-    width: 90%; max-width: 350px; left: 0; right: 0; margin: 0 auto; opacity: 0; transform: translate3d(0, 24px, 0);
+.pixel-toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background-color: var(--crimson-purple); border: 2px solid var(--text-white);
+    color: var(--text-white); padding: 10px 20px; font-size: 0.7rem;
+    box-shadow: 4px 4px 0px #000; z-index: 9999;
+    animation: slideDown 0.3s ease-out;
+    font-family: 'Press Start 2P', 'Chakra Petch', sans-serif;
 }
-#main-screen.live .pixel-player { animation: rise .9s var(--ease) 1s both; }
-.player-display { background: #000; border: 2px inset var(--crimson-purple); padding: 10px; }
+@keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
 
-.marquee-wrapper { overflow: hidden; white-space: nowrap; position: relative; }
-.marquee-text { display: inline-block; padding-left: 100%; animation: smoothScroll 15s linear infinite; will-change: transform; }
-@keyframes smoothScroll { to { transform: translate3d(-100%, 0, 0); } }
+/* --- ระบบเลื่อนชื่อเพลงแบบ Smooth --- */
+.marquee-wrapper {
+    width: 100%;
+    overflow: hidden; /* ซ่อนข้อความที่ยาวเกินขอบ */
+    white-space: nowrap; /* ห้ามให้ข้อความตัดขึ้นบรรทัดใหม่ */
+    box-sizing: border-box;
+    position: relative;
+}
 
+.marquee-text {
+    display: inline-block;
+    padding-left: 100%; /* ให้ข้อความไปเริ่มที่ขอบขวาสุด */
+    animation: smoothScroll 15s linear infinite; /* 15s คือความเร็ว ยิ่งน้อยยิ่งวิ่งเร็ว */
+}
+
+/* อนิเมชันเลื่อนแบบลื่นไหล */
+@keyframes smoothScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* --- UI อัปเกรด เครื่องเล่นเพลง --- */
 .pixel-select {
-    background: #000; color: #fff; border: 2px inset var(--crimson-purple);
-    padding: 5px; font-family: inherit; font-size: .65rem; outline: none; transition: border-color .2s;
+    background-color: #000;
+    color: var(--text-white);
+    border: 2px inset var(--crimson-purple);
+    padding: 5px;
+    font-family: inherit;
+    font-size: 0.65rem;
+    outline: none;
 }
 .pixel-select:focus { border-color: var(--crimson-light); }
-#dropdown-header { cursor: pointer; }
-#dropdown-header i { transition: transform .3s var(--ease); }
-#dropdown-header.open i { transform: rotate(180deg); }
 
 .pixel-slider {
-    -webkit-appearance: none; appearance: none; height: 4px; background: var(--shadow-black);
-    border: 1px solid var(--crimson-purple); outline: none; touch-action: none;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--shadow-black);
+    border: 1px solid var(--crimson-purple);
+    outline: none;
 }
-.pixel-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 18px; background: var(--crimson-light); border: 1px solid #fff; }
-.pixel-slider::-moz-range-thumb { width: 10px; height: 16px; background: var(--crimson-light); border: 1px solid #fff; border-radius: 0; }
+.pixel-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 16px;
+    background: var(--crimson-light);
+    cursor: pointer;
+    border: 1px solid #fff;
+}
+
+/* --- Custom Dropdown สไตล์ Cyberpunk --- */
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.text-crimson { color: var(--crimson-light); }
 
 .pixel-dropdown-list {
-    position: absolute; top: 100%; left: 0; width: 100%; list-style: none; z-index: 99;
-    background: var(--shadow-black); border: 2px solid var(--crimson-purple); border-top: 0;
-    box-shadow: 0 4px 10px rgba(0,0,0,.8); max-height: 150px; overflow-y: auto;
-    opacity: 0; visibility: hidden; transform: translate3d(0, -6px, 0);
-    transition: opacity .2s, transform .25s var(--ease), visibility .2s;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--shadow-black);
+    border: 2px solid var(--crimson-purple);
+    border-top: none;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    z-index: 99;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.8);
+    max-height: 150px;
+    overflow-y: auto;
 }
-.pixel-dropdown-list.open { opacity: 1; visibility: visible; transform: none; }
-.dropdown-item { padding: 10px 8px; font-size: .65rem; border-bottom: 1px solid rgba(138,3,79,.3); transition: background-color .2s, padding-left .2s; }
-.dropdown-item:hover { background: var(--crimson-purple); padding-left: 12px; }
-.dropdown-item:last-child { border-bottom: 0; }
 
-/* ---------- Toasts ---------- */
-#toast-stack { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 10001; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: 92%; }
+.dropdown-item {
+    padding: 8px;
+    font-size: 0.65rem;
+    color: var(--text-white);
+    border-bottom: 1px solid rgba(138, 3, 79, 0.3);
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: 'Press Start 2P', 'Chakra Petch', sans-serif;
+}
+
+.dropdown-item:hover {
+    background-color: var(--crimson-purple);
+    color: var(--text-white);
+    padding-left: 12px; /* เอฟเฟกต์เลื่อนขีดข้อความเวลาเอาเมาส์ชี้ */
+}
+
+.dropdown-item:last-child { border-bottom: none; }
+
+/* แต่ง Scrollbar ของ Dropdown */
+.pixel-dropdown-list::-webkit-scrollbar { width: 4px; }
+.pixel-dropdown-list::-webkit-scrollbar-track { background: #000; }
+.pixel-dropdown-list::-webkit-scrollbar-thumb { background: var(--crimson-light); }
+
+/* เพิ่มความเด่นให้ Toast เวลาเป็น Error */
 .pixel-toast {
-    background: var(--crimson-purple); border: 2px solid #fff; color: #fff; padding: 10px 20px;
-    font-size: .7rem; box-shadow: 4px 4px 0 #000; font-family: var(--pixel); text-align: center;
-    max-width: 100%; animation: toastIn .35s var(--ease) both; pointer-events: none;
+    /* ...โค้ดเดิมของคุณ... */
+    min-width: 300px;
+    text-align: center;
+    border: 2px solid #fff;
+    z-index: 10000;
+    pointer-events: none; /* ไม่ให้ขวางเมาส์ */
 }
-.pixel-toast.err { background: #d00000; }
-.pixel-toast.out { animation: toastOut .3s ease forwards; }
-#copy-toast { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 10002; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
-#copy-toast.show { opacity: 1; visibility: visible; }
-@keyframes toastIn { from { opacity: 0; transform: translate3d(0, -14px, 0); } }
-@keyframes toastOut { to { opacity: 0; transform: translate3d(0, -10px, 0); } }
 
-/* ---------- Sidebar ---------- */
+/* ========================================== */
+/* สไตล์ Hamburger Menu & Sidebar */
+/* ========================================== */
 .sys-menu-btn {
-    position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 16px; z-index: 1000;
-    color: var(--cyber); font-size: 28px; text-shadow: 0 0 10px var(--cyber);
-    opacity: 0; visibility: hidden; transition: transform .3s var(--ease);
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    color: #00ffcc; /* สีเขียวไซเบอร์ */
+    font-size: 28px;
+    cursor: pointer;
+    text-shadow: 0 0 10px #00ffcc;
+    transition: transform 0.3s, text-shadow 0.3s;
 }
-body.in-main .sys-menu-btn { visibility: visible; animation: fadeOnly .8s ease 1.2s both; }
-@keyframes fadeOnly { to { opacity: 1; } }
-.sys-menu-btn:hover { color: #fff; transform: scale(1.1); }
 
-.sys-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
-.sys-backdrop.open { opacity: 1; visibility: visible; }
+.sys-menu-btn:hover {
+    color: #fff;
+    transform: scale(1.1);
+    text-shadow: 0 0 20px #fff, 0 0 30px #00ffcc;
+}
 
 .sys-sidebar {
-    position: fixed; top: 0; left: 0; width: min(300px, 85vw); height: 100dvh; z-index: 1001;
-    background: rgba(10,10,10,.96); border-right: 2px solid var(--cyber); box-shadow: 5px 0 20px rgba(0,255,204,.2);
-    padding: calc(20px + env(safe-area-inset-top)) 20px 20px; overflow-y: auto;
-    transform: translate3d(-105%, 0, 0); transition: transform .45s var(--ease); will-change: transform;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    height: 100vh;
+    background: rgba(10, 10, 10, 0.95);
+    border-right: 2px solid #00ffcc;
+    box-shadow: 5px 0 20px rgba(0, 255, 204, 0.2);
+    z-index: 1001;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: blur(5px);
 }
-.sys-sidebar.open { transform: none; }
-.sys-sidebar-header { display: flex; justify-content: space-between; align-items: center; color: var(--cyber); font-size: 1rem; border-bottom: 1px dashed var(--cyber); padding-bottom: 15px; margin-bottom: 20px; }
-#close-sidebar { color: #ff4d4d; font-size: 1.2rem; transition: transform .3s var(--ease), color .2s; }
-#close-sidebar:hover { color: #fff; transform: rotate(90deg); }
+
+.sys-sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #00ffcc;
+    font-size: 1.2rem;
+    border-bottom: 1px dashed #00ffcc;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+#close-sidebar {
+    cursor: pointer;
+    color: #ff4d4d;
+    transition: 0.2s;
+}
+
+#close-sidebar:hover {
+    color: #fff;
+    transform: rotate(90deg);
+}
 
 .sys-menu-item {
-    display: block; color: #fff; padding: 15px; margin-bottom: 15px; font-size: .8rem;
-    background: rgba(0,255,204,.05); border: 1px solid #333;
-    transition: border-color .25s, background-color .25s, padding-left .25s var(--ease);
-}
-.sys-menu-item:hover { border-color: var(--cyber); background: rgba(0,255,204,.2); padding-left: 25px; }
-.sys-sub-item { font-size: .75rem; padding: 10px; margin-bottom: 8px; }
-.sys-chevron { float: right; margin-top: 4px; transition: transform .3s var(--ease); }
-.sys-menu-item.open .sys-chevron { transform: rotate(180deg); }
-
-/* Smooth expand without display toggling */
-.sys-submenu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); margin-left: 15px; border-left: 2px dashed var(--cyber); padding-left: 15px; }
-.sys-submenu-nested { border-left: 2px dotted #ff4081; margin-left: 10px; padding-left: 15px; }
-.sys-submenu.open { grid-template-rows: 1fr; margin-bottom: 15px; }
-.sys-submenu-nested.open { margin-bottom: 10px; }
-.sys-submenu-inner { overflow: hidden; min-height: 0; }
-
-/* ---------- Modals ---------- */
-.modal-layer {
-    position: fixed; inset: 0; z-index: 10000; display: flex; justify-content: center; align-items: center;
-    background: rgba(0,0,0,.85); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
-}
-.modal-layer.open { opacity: 1; visibility: visible; }
-.modal-card { max-width: 400px; max-height: 92dvh; overflow-y: auto; animation: none; transform: scale(.94) translate3d(0, 10px, 0); transition: transform .35s var(--ease); }
-.modal-layer.open .modal-card { transform: none; }
-
-@media (hover: none) { .pixel-btn-icon:hover { transform: none; box-shadow: 2px 2px 0 var(--crimson-light); background: var(--shadow-black); } }
-@media (max-width: 420px) { .content-wrapper { margin-bottom: 11rem; } }
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
-    .marquee-text { animation: none; padding-left: 0; }
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: rgba(0, 255, 204, 0.05);
+    border: 1px solid #333;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
 }
 
-/* ---------- Equalizer (moves while music plays) ---------- */
-.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-right: 8px; flex: none; }
-.eq i { width: 3px; height: 100%; background: var(--crimson-light); transform: scaleY(.25); transform-origin: bottom; }
-.playing .eq i { animation: eq .9s ease-in-out infinite alternate; }
-.playing .eq i:nth-child(2) { animation-delay: -.3s; }
-.playing .eq i:nth-child(3) { animation-delay: -.6s; }
-.playing .eq i:nth-child(4) { animation-delay: -.15s; }
-@keyframes eq { to { transform: scaleY(1); } }
+.sys-menu-item:hover {
+    border-color: #00ffcc;
+    background: rgba(0, 255, 204, 0.2);
+    text-shadow: 0 0 5px #00ffcc;
+    padding-left: 25px; /* เอฟเฟกต์เลื่อนตัวหนังสือตอนเอาเมาส์ชี้ */
+    color: #fff;
+}
